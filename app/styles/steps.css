@@ -67,12 +67,12 @@
 }
 #chat {
   position: absolute;
-  left: 8%;
-  right: 8%;
+  left: 7%;
+  right: 7%;
   bottom: -4%;
   background: #fffaf0;
   border-radius: 22px 22px 0 0;
-  padding: 18px 20px 40px;
-  font-size: 15px;
-  line-height: 1.45;
+  padding: 22px 24px 48px;
+  font-size: clamp(16px, 2vh, 19px);
+  line-height: 1.55;
 }

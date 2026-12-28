@@ -34,13 +34,13 @@ export function Steps() {
               src="/images/k-brownie.webp"
               alt=""
               loading="lazy"
-              style={{ width: '46%', right: '26%', bottom: '-6%', transform: 'rotate(-12deg)' }}
+              style={{ width: '54%', right: '33%', bottom: '-9%', transform: 'rotate(-12deg)' }}
             />
             <img
               src="/images/k-slice.webp"
               alt=""
               loading="lazy"
-              style={{ width: '46%', right: '-8%', bottom: '6%', transform: 'rotate(16deg)' }}
+              style={{ width: '56%', right: '-13%', bottom: '3%', transform: 'rotate(16deg)' }}
             />
           </div>
           <div
@@ -71,7 +71,7 @@ export function Steps() {
               ref={spin}
               alt=""
               loading="lazy"
-              style={{ width: '74%', left: '34%', bottom: '-20%' }}
+              style={{ width: '82%', left: '37%', bottom: '-24%' }}
             />
           </div>
           <div
@@ -88,9 +88,9 @@ export function Steps() {
               alt=""
               loading="lazy"
               style={{
-                width: '66%',
-                left: '38%',
-                bottom: '-3%',
+                width: '78%',
+                left: '31%',
+                bottom: '-7%',
                 transform: 'rotate(-7deg)',
                 border: '9px solid #fffaf0',
               }}

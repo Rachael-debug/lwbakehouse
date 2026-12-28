@@ -5,11 +5,11 @@ import { clamp, prefersStill, useFrame } from '@/lib/motion';
 import { useOrder } from '@/lib/order';
 import { Label } from './Label';
 
-// A 3D box filmed in 30 frames, six to a strip: lid on, ribbon round, bow tied, tag down.
+// A 3D box filmed in 30 frames, three to a strip: lid on, ribbon round, bow tied, tag down.
 const FRAMES = 30,
-  PER_STRIP = 6,
-  W = 800,
-  H = 680;
+  PER_STRIP = 3,
+  W = 1080,
+  H = 918;
 
 /** The box shuts and ties itself as you scroll, and the tag shows the name you type. */
 export function Gift() {
@@ -28,8 +28,8 @@ export function Gift() {
       vh = innerHeight;
     if (r.top > vh * 3 || r.bottom < -vh) return;
     if (!strips.current.length)
-      [0, 4, 2, 1, 3].forEach((i) => {
-        strips.current[i] = Object.assign(new Image(), { src: `/images/giftbox${i}.webp` });
+      [0, 9, 1, 2, 5, 3, 4, 7, 6, 8].forEach((i) => {
+        strips.current[i] = Object.assign(new Image(), { src: `/images/gift-shine${i}.webp` });
       });
     if (r.top > vh || r.bottom < 0) return;
     const t = prefersStill() ? 1 : clamp((-vh * 0.06 - r.top) / (r.height - vh * 1.25)),

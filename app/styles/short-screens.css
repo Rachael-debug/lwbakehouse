@@ -44,13 +44,10 @@
     margin-top: 1vh;
     max-width: 30ch;
   }
-  .st > img {
-    max-width: 46%;
-  }
   #chat {
-    padding: 12px 18px 26px;
-    font-size: 14px;
-    line-height: 1.35;
+    padding: 2.8vh 3.2vh 5vh;
+    font-size: max(15px, 2.75vh);
+    line-height: 1.5;
   }
 }
 
