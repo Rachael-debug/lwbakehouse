@@ -33,11 +33,13 @@ export function Steps() {
             <img
               src="/images/k-brownie.webp"
               alt=""
+              loading="lazy"
               style={{ width: '46%', right: '26%', bottom: '-6%', transform: 'rotate(-12deg)' }}
             />
             <img
               src="/images/k-slice.webp"
               alt=""
+              loading="lazy"
               style={{ width: '46%', right: '-8%', bottom: '6%', transform: 'rotate(16deg)' }}
             />
           </div>
@@ -68,6 +70,7 @@ export function Steps() {
               id="spin"
               ref={spin}
               alt=""
+              loading="lazy"
               style={{ width: '74%', left: '34%', bottom: '-20%' }}
             />
           </div>
@@ -83,6 +86,7 @@ export function Steps() {
             <img
               src="/images/bow.webp"
               alt=""
+              loading="lazy"
               style={{
                 width: '66%',
                 left: '38%',

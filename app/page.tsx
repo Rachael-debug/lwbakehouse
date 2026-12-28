@@ -11,6 +11,14 @@ import { Steps } from '@/components/Steps';
 export default function Home() {
   return (
     <>
+      {/* same choice of size as Hero makes */}
+      <link
+        rel="preload"
+        as="image"
+        href="/images/table.webp"
+        media="(max-width: 699px), (min-width: 1501px)"
+        fetchPriority="high"
+      />
       <Header />
       <main id="home">
         <Hero />

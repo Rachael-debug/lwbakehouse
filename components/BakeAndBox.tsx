@@ -69,9 +69,6 @@ export function BakeAndBox() {
   useEffect(() => {
     const s = g.current;
     s.still = prefersStill();
-    [5, 0, 2, 4, 1, 3].forEach((i) => {
-      s.strips[i] = Object.assign(new Image(), { src: `/images/bake${i}.webp` });
-    });
     const lay = () => {
       const st = stage.current!,
         w = st.clientWidth,
@@ -174,6 +171,11 @@ export function BakeAndBox() {
       s = g.current;
     if (!el || !stage.current) return;
     const r = el.getBoundingClientRect();
+    // fetched when the reader is getting close, so the opening photo has the connection to itself
+    if (!s.strips.length && r.top < innerHeight * 3)
+      [0, 5, 2, 4, 1, 3].forEach((i) => {
+        s.strips[i] = Object.assign(new Image(), { src: `/images/bake${i}.webp` });
+      });
     if (r.top > innerHeight || r.bottom < 0) return;
     // the words light up while the sentence rises into view
     const lit = s.still ? 1 : clamp((innerHeight * 0.72 - r.top) / (innerHeight * 0.72)),
@@ -310,7 +312,7 @@ export function BakeAndBox() {
             <div id="pick">
               {kinds.map((k) => (
                 <button key={k} data-cur="pop it in" onClick={() => put(k)}>
-                  <img src={pieces[k].image} alt="" />
+                  <img src={pieces[k].image} alt="" loading="lazy" />
                   {pieces[k].name}
                 </button>
               ))}
@@ -352,6 +354,7 @@ export function BakeAndBox() {
                       key={k}
                       src={pieces[k].image}
                       alt=""
+                      loading="lazy"
                       className={i ? 'drop' : ''}
                       style={{ '--a': `${tilts[i]}deg` } as React.CSSProperties}
                     />
