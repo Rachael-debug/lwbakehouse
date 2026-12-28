@@ -1,29 +1,43 @@
-#line {
-  min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  align-items: center;
-  position: relative;
-  background: var(--pink);
-  padding: clamp(110px, 17vw, 250px) var(--pad);
-}
-#line::before {
+/* the sentence that opens the baking scene; its full stop is the dough */
+#act::before {
   content: '';
   position: absolute;
+  z-index: 3;
   inset: 0 0 auto;
   height: 44px;
   background: var(--check) #fff6e2;
   background-size: 44px 44px;
 }
-#line p {
+#line {
+  position: absolute;
+  inset: 76px var(--pad) calc(100lvh - 100svh);
+  height: fit-content;
+  margin: auto 0;
+  z-index: 1;
   font-family: Gloock, serif;
-  font-size: clamp(42px, 7.6vw, 128px);
+  font-size: min(8.4vw, 15.5vh);
   line-height: 1.02;
   letter-spacing: -0.022em;
   color: #8f0f17;
-  max-width: 15ch;
+  max-width: 13em;
   text-wrap: balance;
 }
 #line span {
+  display: inline-block;
+  margin-right: 0.23em;
   opacity: 0.2;
+  white-space: nowrap;
+}
+#line i {
+  display: inline-block;
+  width: 0.24em;
+  height: 0.24em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: #e9c98a;
+}
+@media (max-width: 860px) {
+  #line {
+    font-size: min(14.4vw, 10.5vh);
+  }
 }

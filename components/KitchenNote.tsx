@@ -7,7 +7,7 @@ export function KitchenNote() {
   useFrame((ms) => {
     const el = section.current;
     if (!el || prefersStill() || !onScreen(el, 200)) return;
-    const top = el.getBoundingClientRect().top;
+    const top = el.getBoundingClientRect().top * (innerWidth > 860 ? 1 : 0.25);
     el.querySelectorAll<HTMLElement>('.fl').forEach((f, i) => {
       f.style.transform = `translateY(${top * Number(f.dataset.s)}px) rotate(${top * 0.03 * (i ? -1 : 1) + Math.sin(ms / 1300 + i) * 3}deg)`;
     });

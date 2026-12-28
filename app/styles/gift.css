@@ -1,5 +1,5 @@
 #gift {
-  height: 270vh;
+  height: 340vh;
   position: relative;
   background: var(--sky);
 }
@@ -7,16 +7,16 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
-  padding: 76px var(--pad) 0;
+  padding: 76px var(--pad) calc(100lvh - 100svh);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(28px, 6vw, 100px);
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  gap: clamp(28px, 5vw, 80px);
   align-items: center;
 }
 #gs h2 {
-  font-size: clamp(50px, 5.7vw, 104px);
+  font-size: clamp(44px, 4.7vw, 92px);
 }
 #gs .t {
   display: grid;
@@ -50,83 +50,73 @@
   outline: 0;
   border-bottom-width: 5px;
 }
-#lid {
+#gs h2 {
+  text-wrap: balance;
+}
+#present {
   position: relative;
-  width: min(100%, 74vh);
-  aspect-ratio: 1.12;
+  container-type: inline-size;
   justify-self: center;
-  background: var(--check) #fff6e2;
-  background-size: clamp(30px, 3.6vw, 54px) clamp(30px, 3.6vw, 54px);
-  border-radius: 8px;
-  box-shadow:
-    0 50px 70px -40px #1c4258cc,
-    inset 0 0 0 3px #fff6e2;
-  transform: rotate(-3deg);
+  width: min(116%, 98svh);
+  margin: 0 -8%;
 }
-#lid i {
-  position: absolute;
-  background: linear-gradient(90deg, #a90f18, #d8232d 35%, #e8434b 50%, #d8232d 65%, #a90f18);
-  box-shadow: 0 3px 8px #3a140c55;
+#present canvas {
+  display: block;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  /* melts the edge of the picture into the section */
+  mask:
+    linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000),
+    linear-gradient(#0000, #000 5%, #000 95%, #0000);
+  mask-composite: intersect;
 }
-#lid .v {
-  left: 43%;
-  width: 14%;
-  top: 0;
-  bottom: 0;
-  transform-origin: 50% 0;
-}
-#lid .h {
-  top: 42%;
-  height: 15%;
-  left: 0;
-  right: 0;
-  background: linear-gradient(#a90f18, #d8232d 35%, #e8434b 50%, #d8232d 65%, #a90f18);
-  transform-origin: 0 50%;
-}
-#bow {
-  position: absolute;
-  left: 50%;
-  top: 49.5%;
-  width: 62%;
-  margin-left: -31%;
-  overflow: visible;
-  filter: drop-shadow(0 10px 10px #3a140c55);
-}
+/* the writing lies on the rendered tag, at the tag's own angle */
 #tag {
   position: absolute;
-  right: 5%;
-  bottom: 6%;
-  background: #fffaf0;
-  padding: 16px 20px 16px 34px;
-  transform-origin: 0 50%;
+  left: 64.8%;
+  top: 60.3%;
+  width: 25.5cqw;
+  height: 11cqw;
+  margin: -5.5cqw 0 0 -12.2cqw;
+  display: grid;
+  place-items: center;
+  text-align: center;
   font:
-    clamp(21px, 2vw, 31px)/1.05 Brush,
+    4.9cqw/0.95 Brush,
     cursive;
-  color: var(--red);
-  clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
-  max-width: 58%;
+  color: #a30f19;
+  transform: matrix(0.995, 0.103, -0.048, 0.94, 0, 0);
   overflow-wrap: anywhere;
+  clip-path: inset(0 100% 0 0);
+}
+#tag.long {
+  font-size: 3.9cqw;
+}
+#tag.on {
+  clip-path: inset(0);
+  transition: clip-path 520ms ease-out;
 }
 @media (max-width: 860px) {
   #gs {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    gap: 26px;
+    gap: min(16px, 2.2vh);
     padding-top: 66px;
   }
   #gs .t {
     display: contents;
   }
-  #lid {
-    order: -1;
-    width: min(82vw, 35vh);
-    margin-bottom: 8px;
+  #present {
+    width: min(100vw, 57svh);
+    margin: -7svh calc(var(--pad) * -1) -4.5svh;
+    z-index: -1;
   }
   #gs h2 {
-    font-size: 13vw;
+    font-size: 10.4vw;
   }
   #gs .t p {
-    margin-top: -14px;
+    margin-top: -4px;
   }
   #gs .pill {
     justify-self: start;

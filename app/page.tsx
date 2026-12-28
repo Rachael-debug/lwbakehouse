@@ -5,7 +5,6 @@ import { Gift } from '@/components/Gift';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
 import { KitchenNote } from '@/components/KitchenNote';
-import { LitLine } from '@/components/LitLine';
 import { Questions } from '@/components/Questions';
 import { Steps } from '@/components/Steps';
 
@@ -16,7 +15,6 @@ export default function Home() {
       <main id="home">
         <Hero />
         <Favourites />
-        <LitLine />
         <BakeAndBox />
         <Gift />
         <Steps />

@@ -1,16 +1,16 @@
 #build {
   position: absolute;
-  top: 82%;
+  top: 83.5%;
 }
 #act {
-  height: 620vh;
+  height: 690vh;
   position: relative;
 }
 #as {
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
   background: var(--pink);
 }
@@ -71,7 +71,7 @@
 #box {
   z-index: 1;
   position: absolute;
-  inset: 76px 0 0;
+  inset: 76px 0 calc(100lvh - 100svh);
   padding: 0 var(--pad);
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -197,15 +197,16 @@
 }
 @media (max-width: 860px) {
   #at {
-    top: 86px;
+    top: 84px;
     margin: 0;
-    font-size: 14vw;
+    font-size: 12.6vw;
+    white-space: nowrap;
     width: auto;
     right: var(--pad);
   }
   #mins {
     top: auto;
-    bottom: 4vh;
+    bottom: calc(100lvh - 100svh + 4vh);
     margin: 0;
   }
   .lab {
@@ -218,28 +219,38 @@
     width: 58px;
   }
   #box {
-    inset: 66px 0 0;
+    inset: 66px 0 calc(100lvh - 100svh);
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    gap: 18px;
+    justify-items: center;
+    gap: min(16px, 2.2vh);
+  }
+  #box .t > * {
+    justify-self: start;
   }
   #box .t {
     display: contents;
   }
   #box h2 {
     order: 0;
-    font-size: 12.5vw;
+    font-size: 10.3vw;
+    white-space: nowrap;
   }
   #box .lede {
     order: 1;
-    margin-top: -10px;
+    margin-top: -8px;
+  }
+  #box .lede span {
+    display: none;
   }
   #tray {
     order: 2;
+    width: min(100%, 55svh);
   }
   #pick {
     order: 3;
     flex-wrap: nowrap;
+    width: 100%;
   }
   #pick button {
     flex: 1;

@@ -6,6 +6,9 @@ import { between, blend, clamp, mix, prefersStill, progress, useFrame } from '@/
 import { useOrder } from '@/lib/order';
 import { Label } from './Label';
 
+const line = 'Nobody has ever been sad while holding a warm cookie';
+/** Share of the scroll spent on the sentence, before the baking starts. */
+const INTRO = 0.15;
 const FRAMES = 36,
   PER_STRIP = 6,
   tilts = [-8, 14, -20, 10, -6, 22];
@@ -28,14 +31,17 @@ const labels = [
   ],
 ];
 
-/** One ball of dough: it bakes, gets labelled, then drops into the first space of the box. */
+/** The full stop of a sentence is a ball of dough: it rolls out, bakes, gets labelled,
+    then drops into the first space of the box. */
 export function BakeAndBox() {
   const { state, dispatch, fly } = useOrder();
   const filled = state.box.filter(Boolean).length,
     full = filled === 6;
   const section = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null);
+    canvas = useRef<HTMLCanvasElement>(null),
+    words = useRef<HTMLParagraphElement>(null),
+    dot = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null),
     mins = useRef<HTMLDivElement>(null),
     box = useRef<HTMLDivElement>(null),
@@ -50,6 +56,9 @@ export function BakeAndBox() {
     tx: 0,
     ty: 0,
     ts: 0.2,
+    dx: 0,
+    dy: 0,
+    ds: 0.05,
     p: 0,
     last: '',
     still: false,
@@ -66,29 +75,39 @@ export function BakeAndBox() {
     const lay = () => {
       const st = stage.current!,
         w = st.clientWidth,
-        h = st.clientHeight,
+        // the part that stays visible while a phone's toolbars are showing
+        h = box.current!.offsetTop + box.current!.offsetHeight,
         small = w <= 860,
-        d = small ? Math.min(w * 0.8, h * 0.42) : Math.min(h * 0.61, w * 0.4);
-      const first = slots.current!.children[0] as HTMLElement;
-      let x = 0,
-        y = 0;
-      for (
-        let e: HTMLElement | null = first;
-        e && e !== st;
-        e = e.offsetParent as HTMLElement | null
-      ) {
-        x += e.offsetLeft;
-        y += e.offsetTop;
-      }
+        d = small ? Math.min(w * 0.76, h * 0.38) : Math.min(h * 0.61, w * 0.4);
+      const middle = (el: HTMLElement) => {
+        let x = el.offsetWidth / 2,
+          y = el.offsetHeight / 2;
+        for (
+          let e: HTMLElement | null = el;
+          e && e !== st;
+          e = e.offsetParent as HTMLElement | null
+        ) {
+          x += e.offsetLeft;
+          y += e.offsetTop;
+        }
+        return [x, y];
+      };
+      const first = slots.current!.children[0] as HTMLElement,
+        [tx, ty] = middle(first),
+        [dx, dy] = middle(dot.current!);
       Object.assign(s, {
         h,
         small,
         d,
         css: ((d * 640) / 616) * 1.25,
         cx: small ? w * 0.5 : w * 0.63,
-        cy: small ? h * 0.53 : h * 0.54,
-        tx: x + first.offsetWidth / 2,
-        ty: y + first.offsetHeight / 2,
+        cy: small ? h * 0.565 : h * 0.54,
+        tx,
+        ty,
+        dx,
+        dy,
+        // raw dough fills two thirds of the finished cookie
+        ds: dot.current!.offsetWidth / (d * 0.66),
         ts: (first.offsetWidth * 0.82) / d,
         last: '',
       });
@@ -97,8 +116,8 @@ export function BakeAndBox() {
       c.width = c.height = Math.round(Math.min(1000, s.css * Math.min(devicePixelRatio || 1, 2)));
       const at = small
         ? [
-            [0.02, -1.66],
-            [0.06, 1.04],
+            [0.02, -1 - 216 / d],
+            [0.06, 1.05],
             [-1.16, 1.1],
           ]
         : [
@@ -107,7 +126,9 @@ export function BakeAndBox() {
             [0.98, 0.55],
           ];
       st.querySelectorAll<HTMLElement>('.lab').forEach((l, i) => {
-        l.style.left = `${Math.min(w - (small ? 166 : 236), s.cx + (at[i][0] * d) / 2)}px`;
+        l.style.left = small
+          ? `${[w * 0.5, w * 0.535, w * 0.06][i]}px`
+          : `${Math.min(w - 236, s.cx + (at[i][0] * d) / 2)}px`;
         l.style.top = `${s.cy + (at[i][1] * d) / 2}px`;
       });
     };
@@ -119,10 +140,10 @@ export function BakeAndBox() {
     return () => removeEventListener('resize', lay);
   }, []);
 
-  function dough(frame: number, lift: number) {
+  function dough(frame: number, lift: number, turn: number) {
     const s = g.current,
       i = Math.min(FRAMES - 1, Math.round(frame)),
-      key = `${i}|${lift.toFixed(2)}`,
+      key = `${i}|${lift.toFixed(2)}|${lift > 0.01 ? turn.toFixed(0) : 0}`,
       strip = s.strips[Math.floor(i / PER_STRIP)];
     if (key === s.last || !strip?.complete || !strip.naturalWidth) return;
     s.last = key;
@@ -133,12 +154,16 @@ export function BakeAndBox() {
       o = (W - z) / 2,
       t = i / (FRAMES - 1);
     const R = (z * (205 + 103 * t * t * (3 - 2 * t))) / 640,
-      shift = R * mix(0.36, 0.13, t) * (1 + lift * 1.6);
+      shift = R * mix(0.36, 0.13, t) * (1 + lift * 1.6),
+      // the canvas spins but the sun does not
+      back = (-turn * Math.PI) / 180,
+      sx = shift * (0.8 * Math.cos(back) - Math.sin(back)),
+      sy = shift * (0.8 * Math.sin(back) + Math.cos(back));
     x.clearRect(0, 0, W, W);
     x.globalAlpha = 1 - lift * 0.6;
     x.fillStyle = 'rgba(122,70,0,.42)';
     x.beginPath();
-    x.arc(W / 2 + shift * 0.8, W / 2 + shift, R * 0.985, 0, 7);
+    x.arc(W / 2 + sx, W / 2 + sy, R * 0.985, 0, 7);
     x.fill();
     x.globalAlpha = 1;
     x.drawImage(strip, 0, (i % PER_STRIP) * 640, 640, 640, o, o, z, z);
@@ -150,41 +175,63 @@ export function BakeAndBox() {
     if (!el || !stage.current) return;
     const r = el.getBoundingClientRect();
     if (r.top > innerHeight || r.bottom < 0) return;
+    // the words light up while the sentence rises into view
+    const lit = s.still ? 1 : clamp((innerHeight * 0.72 - r.top) / (innerHeight * 0.72)),
+      spans = words.current!.children,
+      n = spans.length;
     const want = progress(el);
     s.p += (want - s.p) * (s.still ? 1 : 0.14);
     if (Math.abs(want - s.p) < 0.0002) s.p = want;
-    const a = s.p,
-      fall = s.still ? 1 : clamp(a / 0.07),
-      land = 1 - Math.pow(1 - fall, 3),
+    const raw = s.p,
+      a = 0.07 + (Math.max(0, raw - INTRO) / (1 - INTRO)) * 0.93,
+      // out of the sentence, up in an arc, and down into the middle
+      roll = s.still ? (raw > INTRO / 2 ? 1 : 0) : between(raw, 0.03, INTRO),
+      leave = clamp((raw - 0.02) / 0.075),
       q = between(a, 0.66, 0.82),
       up = between(a, 0.63, 0.8);
     stage.current.style.background =
       a < 0.6
-        ? blend('#f3a3ab', '#fbe07a', clamp(a / 0.09))
+        ? blend('#f3a3ab', '#fbe07a', clamp((roll - 0.25) / 0.6))
         : blend('#fbe07a', '#a9cfe4', clamp((a - 0.62) / 0.12));
+    const turn = (1 - roll) * -200 + q * 352;
     dough(
       clamp((a - 0.09) / 0.33) * (FRAMES - 1),
-      fall < 1 ? 1 - land : Math.sin(q * Math.PI) * 0.7,
+      Math.sin((roll < 1 ? roll : q) * Math.PI) * 0.7,
+      turn,
     );
 
     const squash =
-        fall >= 1 || s.still ? 0 : Math.sin(clamp((fall - 0.72) / 0.28) * Math.PI) * 0.07,
-      size = mix(1, s.ts, q),
+        roll >= 1 || s.still ? 0 : Math.sin(clamp((roll - 0.86) / 0.14) * Math.PI) * 0.07,
+      size = mix(mix(s.ds, 1, roll), s.ts, q),
       c = canvas.current!;
-    const X = mix(s.cx, s.tx, q),
-      Y = mix(mix(-s.d * 0.6, s.cy, land), s.ty, q) - Math.sin(q * Math.PI) * s.h * 0.1;
-    c.style.transform = `translate(${X - s.css / 2}px,${Y - s.css / 2}px) rotate(${(1 - land) * -150 + q * 352}deg) scale(${size * (1 + squash)},${size * (1 - squash)})`;
+    const X = mix(mix(s.dx, s.cx, roll), s.tx, q),
+      Y =
+        mix(mix(s.dy, s.cy, roll), s.ty, q) -
+        (Math.sin(q * Math.PI) + Math.sin(roll * Math.PI)) * s.h * 0.1;
+    c.style.transform = `translate(${X - s.css / 2}px,${Y - s.css / 2}px) rotate(${turn}deg) scale(${size * (1 + squash)},${size * (1 - squash)})`;
     c.style.visibility = q >= 1 ? 'hidden' : 'visible';
     (slots.current!.children[0] as HTMLElement).style.opacity = q >= 1 ? '1' : '0';
 
+    dot.current!.style.opacity = s.last ? '0' : '1';
+    for (let i = 0; i < n; i++) {
+      const w = spans[i] as HTMLElement,
+        // top line first, so nothing rises through the words above it
+        go = s.still ? (roll ? 1 : 0) : between(leave, (i / n) * 0.5, 0.5 + (i / n) * 0.5);
+      w.style.opacity = String((0.2 + 0.8 * clamp(lit * (n + 1.5) - i)) * (1 - go));
+      w.style.transform = s.still ? '' : `translateY(${-go * 70}px) rotate(${-go * 5}deg)`;
+    }
+    words.current!.style.visibility = raw > INTRO ? 'hidden' : 'visible';
+
     const t = title.current!,
       m = mins.current!;
-    t.style.opacity = String(clamp(a / 0.05) * (1 - clamp((a - 0.6) / 0.05)));
+    t.style.opacity = String(
+      clamp((raw - INTRO * 0.72) / (INTRO * 0.28)) * (1 - clamp((a - 0.6) / 0.05)),
+    );
     t.style.visibility = a > 0.66 ? 'hidden' : 'visible';
     if (!s.still) t.style.transform = `translateY(${-clamp((a - 0.58) / 0.1) * 60}px)`;
     const minute = Math.round(clamp((a - 0.09) / 0.33) * 12);
     m.style.opacity = String(
-      clamp((a - 0.07) / 0.03) *
+      clamp((a - 0.075) / 0.03) *
         (1 - clamp((a - 0.44) / 0.03) * (s.small ? 1 : 0)) *
         (1 - clamp((a - 0.6) / 0.04)),
     );
@@ -226,6 +273,14 @@ export function BakeAndBox() {
     <section id="act" ref={section} aria-label="Watch a cookie bake, then build a box">
       <span id="build" aria-hidden="true" />
       <div id="as" ref={stage}>
+        <p id="line" ref={words} aria-label={`${line}.`}>
+          {line.split(' ').map((w, i, all) => (
+            <span key={i} aria-hidden="true">
+              {w}
+              {i === all.length - 1 && <i ref={dot} />}
+            </span>
+          ))}
+        </p>
         <h2 id="at" ref={title}>
           Watch one bake
         </h2>
@@ -248,7 +303,9 @@ export function BakeAndBox() {
         <div id="box" ref={box}>
           <div className="t">
             <h2>Now build your box</h2>
-            <p className="lede">Six spaces, any mix you like. We’ve started you off.</p>
+            <p className="lede">
+              Six spaces, any mix you like. <span>We’ve started you off.</span>
+            </p>
             {/* eslint-disable @next/next/no-img-element */}
             <div id="pick">
               {kinds.map((k) => (
