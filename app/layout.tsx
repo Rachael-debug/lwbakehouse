@@ -14,6 +14,7 @@ import './styles/gift.css';
 import './styles/steps.css';
 import './styles/kitchen-questions.css';
 import './styles/footer-page-cart.css';
+import './styles/short-screens.css';
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const metadata: Metadata = {

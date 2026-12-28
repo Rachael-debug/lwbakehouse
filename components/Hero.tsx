@@ -60,6 +60,7 @@ export function Hero() {
   const v = useRef({
     W: 0,
     H: 0,
+    squash: 1,
     D: 1,
     mx: 0,
     my: 0,
@@ -83,6 +84,8 @@ export function Hero() {
       s.W = r.width;
       s.H = r.height;
       s.D = Math.min(devicePixelRatio || 1, 2, 2600 / s.W);
+      // Short phones: pull the photos up so they stop above the words
+      s.squash = clamp((words.current!.offsetTop - s.H * 0.335) / (s.H * 0.41), 0.4, 1);
       c.width = s.W * s.D;
       c.height = s.H * s.D;
     };
@@ -93,6 +96,7 @@ export function Hero() {
       }
     };
     size();
+    document.fonts.ready.then(() => canvas.current && size());
     film.p = progress(section.current!);
     addEventListener('resize', size);
     addEventListener('pointermove', mouse);
@@ -148,7 +152,9 @@ export function Hero() {
       if (!t.seen && e === 0) return;
       const reach = Math.hypot(W, H) * 0.75 * t.far;
       const sx = t.seen ? W * t.seen[tall ? 4 : 2] : W / 2 + Math.cos(t.angle) * reach,
-        sy = t.seen ? H * t.seen[tall ? 5 : 3] : H / 2 + Math.sin(t.angle) * reach;
+        sy = t.seen
+          ? H * (tall ? 0.255 + (1 - s.squash) * 0.05 + (t.seen[5] - 0.255) * s.squash : t.seen[3])
+          : H / 2 + Math.sin(t.angle) * reach;
       const loose = 1 - e,
         live = s.still ? 0 : loose,
         depth = t.size * 32 * live,
@@ -160,7 +166,7 @@ export function Hero() {
           Math.sin(ms / 1500 + t.phase) * 5 * live +
           arc -
           s.ay * depth;
-      const z = mix(t.size * (tall ? 1.75 : 1), 1, e),
+      const z = mix(t.size * (tall ? 1.75 * (0.45 + 0.55 * s.squash) : 1), 1, e),
         tw = cw * z,
         th = ch * z,
         b = tw * 0.055 * white;
