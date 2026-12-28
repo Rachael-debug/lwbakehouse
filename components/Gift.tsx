@@ -29,10 +29,10 @@ export function Gift() {
     if (r.top > vh * 3 || r.bottom < -vh) return;
     if (!strips.current.length)
       [0, 4, 2, 1, 3].forEach((i) => {
-        strips.current[i] = Object.assign(new Image(), { src: `/images/gift${i}.webp` });
+        strips.current[i] = Object.assign(new Image(), { src: `/images/giftbox${i}.webp` });
       });
     if (r.top > vh || r.bottom < 0) return;
-    const t = prefersStill() ? 1 : clamp((vh * 0.12 - r.top) / (r.height - vh * 1.25)),
+    const t = prefersStill() ? 1 : clamp((-vh * 0.06 - r.top) / (r.height - vh * 1.25)),
       f = Math.round(t * (FRAMES - 1)),
       strip = strips.current[Math.floor(f / PER_STRIP)];
     if (f !== shown.current && strip?.complete && strip.naturalWidth) {
