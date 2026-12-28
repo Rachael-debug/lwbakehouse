@@ -16,7 +16,7 @@
   align-items: center;
 }
 #gs h2 {
-  font-size: clamp(44px, 4.7vw, 92px);
+  font-size: clamp(38px, 4.5vw, 92px);
 }
 #gs .t {
   display: grid;
