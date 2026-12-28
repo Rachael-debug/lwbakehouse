@@ -1,0 +1,134 @@
+#gift {
+  height: 270vh;
+  position: relative;
+  background: var(--sky);
+}
+#gs {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  padding: 76px var(--pad) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 100px);
+  align-items: center;
+}
+#gs h2 {
+  font-size: clamp(50px, 5.7vw, 104px);
+}
+#gs .t {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+#gs .t p {
+  max-width: 36ch;
+}
+#gs label {
+  font-weight: 600;
+}
+#to {
+  display: block;
+  margin-top: 8px;
+  width: min(320px, 76vw);
+  min-height: 52px;
+  border: 0;
+  border-bottom: 3px solid var(--red);
+  background: none;
+  font:
+    26px/1 Brush,
+    cursive;
+  color: var(--red);
+  padding: 6px 2px;
+}
+#to::placeholder {
+  color: #c4161f77;
+}
+#to:focus {
+  outline: 0;
+  border-bottom-width: 5px;
+}
+#lid {
+  position: relative;
+  width: min(100%, 74vh);
+  aspect-ratio: 1.12;
+  justify-self: center;
+  background: var(--check) #fff6e2;
+  background-size: clamp(30px, 3.6vw, 54px) clamp(30px, 3.6vw, 54px);
+  border-radius: 8px;
+  box-shadow:
+    0 50px 70px -40px #1c4258cc,
+    inset 0 0 0 3px #fff6e2;
+  transform: rotate(-3deg);
+}
+#lid i {
+  position: absolute;
+  background: linear-gradient(90deg, #a90f18, #d8232d 35%, #e8434b 50%, #d8232d 65%, #a90f18);
+  box-shadow: 0 3px 8px #3a140c55;
+}
+#lid .v {
+  left: 43%;
+  width: 14%;
+  top: 0;
+  bottom: 0;
+  transform-origin: 50% 0;
+}
+#lid .h {
+  top: 42%;
+  height: 15%;
+  left: 0;
+  right: 0;
+  background: linear-gradient(#a90f18, #d8232d 35%, #e8434b 50%, #d8232d 65%, #a90f18);
+  transform-origin: 0 50%;
+}
+#bow {
+  position: absolute;
+  left: 50%;
+  top: 49.5%;
+  width: 62%;
+  margin-left: -31%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 10px #3a140c55);
+}
+#tag {
+  position: absolute;
+  right: 5%;
+  bottom: 6%;
+  background: #fffaf0;
+  padding: 16px 20px 16px 34px;
+  transform-origin: 0 50%;
+  font:
+    clamp(21px, 2vw, 31px)/1.05 Brush,
+    cursive;
+  color: var(--red);
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
+  max-width: 58%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  #gs {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 26px;
+    padding-top: 66px;
+  }
+  #gs .t {
+    display: contents;
+  }
+  #lid {
+    order: -1;
+    width: min(82vw, 35vh);
+    margin-bottom: 8px;
+  }
+  #gs h2 {
+    font-size: 13vw;
+  }
+  #gs .t p {
+    margin-top: -14px;
+  }
+  #gs .pill {
+    justify-self: start;
+  }
+}

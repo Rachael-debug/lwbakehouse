@@ -1,0 +1,78 @@
+.scal {
+  position: relative;
+  z-index: 2;
+  margin-top: -34px;
+  -webkit-mask:
+    radial-gradient(circle at 50% 35px, #000 34px, #0000 35px) 50% 0/64px 35px repeat-x,
+    linear-gradient(#000 0 0) 0 34px/100% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 50% 35px, #000 34px, #0000 35px) 50% 0/64px 35px repeat-x,
+    linear-gradient(#000 0 0) 0 34px/100% 100% no-repeat;
+}
+#steps {
+  height: 330vh;
+  position: relative;
+  margin-top: -34px;
+  z-index: 2;
+}
+#ss {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--cloth);
+}
+#track {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 40px);
+  height: 100%;
+  align-items: center;
+  padding: 60px var(--pad) 0;
+  width: max-content;
+  will-change: transform;
+}
+#track h2 {
+  font-size: clamp(64px, 11vw, 190px);
+  width: 4.2em;
+  flex: none;
+}
+.st {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  width: min(80vw, 58vh, 560px);
+  height: min(68vh, 620px);
+  padding: clamp(20px, 2.4vw, 38px);
+  transform: rotate(var(--r));
+}
+.st em {
+  font:
+    italic 400 clamp(90px, 13vw, 200px)/0.8 Molle,
+    cursive;
+  color: var(--red);
+  display: block;
+  padding: 0.1em 0.1em 0.1em 0;
+}
+.st h3 {
+  font-size: clamp(32px, 3.3vw, 52px);
+  margin-top: 12px;
+}
+.st p {
+  margin-top: 12px;
+  max-width: 27ch;
+}
+.st img {
+  position: absolute;
+}
+#chat {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -4%;
+  background: #fffaf0;
+  border-radius: 22px 22px 0 0;
+  padding: 18px 20px 40px;
+  font-size: 15px;
+  line-height: 1.45;
+}

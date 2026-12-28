@@ -1,0 +1,29 @@
+#line {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  position: relative;
+  background: var(--pink);
+  padding: clamp(110px, 17vw, 250px) var(--pad);
+}
+#line::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  background: var(--check) #fff6e2;
+  background-size: 44px 44px;
+}
+#line p {
+  font-family: Gloock, serif;
+  font-size: clamp(42px, 7.6vw, 128px);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  color: #8f0f17;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+#line span {
+  opacity: 0.2;
+}

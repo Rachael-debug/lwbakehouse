@@ -1,0 +1,227 @@
+#favourites {
+  position: relative;
+  z-index: 2;
+  background: var(--cloth);
+  margin-top: -34px;
+  padding: clamp(80px, 11vw, 170px) var(--pad) clamp(90px, 12vw, 190px);
+  -webkit-mask:
+    radial-gradient(circle at 50% 35px, #000 34px, #0000 35px) 50% 0/64px 35px repeat-x,
+    linear-gradient(#000 0 0) 0 34px/100% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 50% 35px, #000 34px, #0000 35px) 50% 0/64px 35px repeat-x,
+    linear-gradient(#000 0 0) 0 34px/100% 100% no-repeat;
+}
+#favourites .top {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: end;
+  margin-bottom: clamp(48px, 7vw, 110px);
+}
+#favourites h2 {
+  grid-column: 1/10;
+  font-size: clamp(52px, 9.4vw, 158px);
+}
+#favourites .top p {
+  grid-column: 10/13;
+  font-size: 15px;
+  padding-bottom: 1em;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+.b {
+  position: relative;
+}
+.b:nth-child(1) {
+  grid-column: 1/8;
+}
+.b:nth-child(2) {
+  grid-column: 9/13;
+  margin-top: clamp(120px, 19vw, 330px);
+}
+.b:nth-child(3) {
+  grid-column: 1/-1;
+  margin: clamp(70px, 8vw, 140px) calc(var(--pad) * -1) 0;
+}
+.b:nth-child(3) .ph {
+  box-shadow: none;
+  transform: none;
+}
+.b:nth-child(3) .in {
+  padding: 0 var(--pad);
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+.b:nth-child(3) .in b {
+  margin-left: 18px;
+}
+.ph {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transform: rotate(var(--r, 0deg));
+  box-shadow:
+    0 1px 0 #0001,
+    0 22px 50px -26px #3a140c80;
+}
+.ph img {
+  display: block;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  will-change: transform;
+}
+.b:nth-child(1) .ph {
+  aspect-ratio: 4/4.7;
+}
+.b:nth-child(2) .ph {
+  aspect-ratio: 1/1.08;
+}
+.b:nth-child(3) .ph {
+  aspect-ratio: 16/9;
+  max-height: 104vh;
+}
+.tape {
+  position: absolute;
+  z-index: 2;
+  width: clamp(92px, 10vw, 160px);
+  height: clamp(28px, 2.6vw, 40px);
+  background: var(--check) #fff6e2;
+  background-size: 14px 14px;
+  opacity: 0.94;
+  transform: rotate(var(--t));
+  clip-path: polygon(
+    0 0,
+    3% 12%,
+    0 25%,
+    3% 37%,
+    0 50%,
+    3% 62%,
+    0 75%,
+    3% 87%,
+    0 100%,
+    100% 100%,
+    97% 87%,
+    100% 75%,
+    97% 62%,
+    100% 50%,
+    97% 37%,
+    100% 25%,
+    97% 12%,
+    100% 0
+  );
+}
+.in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 20px;
+  margin-top: 26px;
+  align-items: center;
+}
+.in h3 {
+  font-size: clamp(34px, 3.7vw, 62px);
+}
+.in p {
+  grid-column: 1/-1;
+  max-width: 40ch;
+  margin-bottom: 14px;
+}
+.in b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.b:nth-child(2) .in {
+  grid-template-columns: minmax(0, 1fr);
+}
+.in .pill {
+  justify-self: start;
+}
+.note {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  pointer-events: none;
+}
+.note svg {
+  overflow: visible;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms cubic-bezier(0.77, 0, 0.175, 1) 250ms;
+}
+.seen .draw {
+  stroke-dashoffset: 0;
+}
+#seal {
+  position: absolute;
+  z-index: 3;
+  right: 6vw;
+  bottom: -3.5vw;
+  width: clamp(120px, 15vw, 230px);
+  aspect-ratio: 1;
+}
+#seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (max-width: 700px) {
+  #favourites .top {
+    display: block;
+  }
+  #favourites h2 {
+    font-size: 17vw;
+  }
+  #favourites .top p {
+    margin-top: 16px;
+    padding: 0;
+  }
+  #grid {
+    display: grid;
+    gap: 72px 0;
+  }
+  .b:nth-child(1) {
+    grid-column: 1/-1;
+    margin-left: calc(var(--pad) * -1);
+  }
+  .b:nth-child(2) {
+    grid-column: 4/-1;
+    margin-top: 0;
+    margin-right: calc(var(--pad) * -1);
+  }
+  .b:nth-child(2) .in {
+    padding-right: var(--pad);
+  }
+  .b:nth-child(1) .in {
+    padding-left: var(--pad);
+  }
+  .b:nth-child(3) {
+    margin: 0 calc(var(--pad) * -1);
+  }
+  .b:nth-child(3) .ph {
+    aspect-ratio: 5/4.4;
+  }
+  #seal {
+    right: 12px;
+    bottom: 12px;
+  }
+  .note {
+    top: 2.5% !important;
+  }
+  .note svg {
+    width: 74px !important;
+  }
+}

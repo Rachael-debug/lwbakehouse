@@ -1,0 +1,263 @@
+#build {
+  position: absolute;
+  top: 82%;
+}
+#act {
+  height: 620vh;
+  position: relative;
+}
+#as {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--pink);
+}
+#at {
+  position: absolute;
+  left: var(--pad);
+  top: 50%;
+  font-size: clamp(56px, 8.6vw, 150px);
+  width: 4.4em;
+  margin-top: -1.9em;
+}
+#mins {
+  position: absolute;
+  left: var(--pad);
+  top: 50%;
+  margin-top: clamp(140px, 20vw, 340px);
+  font-size: clamp(28px, 2.6vw, 42px);
+}
+#dc {
+  z-index: 2;
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.lab {
+  position: absolute;
+  width: 230px;
+  opacity: 0;
+  transition:
+    opacity 300ms ease,
+    transform 420ms var(--out);
+  transform: translateY(12px);
+}
+.lab.on {
+  opacity: 1;
+  transform: none;
+}
+.lab svg {
+  display: block;
+  width: 84px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.lab.on .draw {
+  stroke-dashoffset: 0;
+}
+.lab p {
+  font-size: 16px;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+#box {
+  z-index: 1;
+  position: absolute;
+  inset: 76px 0 0;
+  padding: 0 var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 6vw, 100px);
+  align-items: center;
+  will-change: transform;
+}
+#box h2 {
+  font-size: clamp(52px, 7vw, 120px);
+}
+#box .t {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+#pick {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#pick button {
+  width: clamp(98px, 8.8vw, 140px);
+  border: 0;
+  background: #fffaf0;
+  border-radius: 18px;
+  padding: 10px 6px 12px;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.15;
+  transition: transform 180ms var(--out);
+}
+#pick button:active {
+  transform: scale(0.94);
+}
+#pick img {
+  width: 72px;
+  height: 62px;
+  object-fit: contain;
+  transition: transform 260ms var(--out);
+}
+@media (hover: hover) {
+  #pick button:hover img {
+    transform: translateY(-7px) rotate(-9deg) scale(1.1);
+  }
+}
+#row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.alt {
+  background: none;
+  color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.pill:disabled {
+  background: #c4161f55;
+  cursor: default;
+}
+@media (hover: hover) {
+  .alt:hover {
+    color: #fff6dc;
+  }
+}
+#tray {
+  background: #fffaf0;
+  padding: clamp(10px, 1.3vw, 20px);
+  border-radius: 10px;
+  box-shadow:
+    0 40px 60px -34px #1c4258aa,
+    0 2px 0 #e9d9b2;
+  transform: rotate(1.4deg);
+}
+#slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background: var(--check) #fff6e2;
+  background-size: 36px 36px;
+  padding: clamp(8px, 1.4vw, 22px);
+}
+#slots button {
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  background: radial-gradient(circle, #fffdf6e6 56%, #0000 57%);
+  cursor: pointer;
+  position: relative;
+}
+#slots img {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  transform: rotate(var(--a));
+  filter: drop-shadow(5px 9px 5px #3a140c55);
+}
+@keyframes drop {
+  0% {
+    transform: translateY(-90px) scale(1.35) rotate(calc(var(--a) - 40deg));
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(0) scale(0.93) rotate(var(--a));
+  }
+  80% {
+    transform: scale(1.04) rotate(var(--a));
+  }
+  100% {
+    transform: rotate(var(--a));
+  }
+}
+#slots .drop {
+  animation: drop 460ms cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+@media (max-width: 860px) {
+  #at {
+    top: 86px;
+    margin: 0;
+    font-size: 14vw;
+    width: auto;
+    right: var(--pad);
+  }
+  #mins {
+    top: auto;
+    bottom: 4vh;
+    margin: 0;
+  }
+  .lab {
+    width: 158px;
+  }
+  .lab p {
+    font-size: 15px;
+  }
+  .lab svg {
+    width: 58px;
+  }
+  #box {
+    inset: 66px 0 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 18px;
+  }
+  #box .t {
+    display: contents;
+  }
+  #box h2 {
+    order: 0;
+    font-size: 12.5vw;
+  }
+  #box .lede {
+    order: 1;
+    margin-top: -10px;
+  }
+  #tray {
+    order: 2;
+  }
+  #pick {
+    order: 3;
+    flex-wrap: nowrap;
+  }
+  #pick button {
+    flex: 1;
+    width: auto;
+    padding: 6px 4px 9px;
+    border-radius: 14px;
+  }
+  #pick img {
+    height: 44px;
+  }
+  #left {
+    order: 4;
+  }
+  #row {
+    order: 5;
+  }
+  #row .pill {
+    padding: 0 18px;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,105 @@
+#kitchen {
+  background: var(--cloth);
+  padding: clamp(90px, 12vw, 200px) var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(36px, 7vw, 120px);
+  align-items: center;
+  position: relative;
+  overflow: clip;
+}
+#kitchen h2 {
+  font-size: clamp(54px, 7.6vw, 132px);
+}
+#card {
+  position: relative;
+  background: repeating-linear-gradient(
+      #0000 0 calc(1.5em - 2px),
+      #a9cfe499 calc(1.5em - 2px) 1.5em
+    )
+    0 0.32em #fffaf0;
+  padding: 1.5em 1.3em 1.6em 1.6em;
+  font:
+    clamp(23px, 2vw, 32px)/1.5 Brush,
+    cursive;
+  color: #7a1016;
+  transform: rotate(1.8deg);
+  box-shadow: 0 40px 60px -40px #3a140c99;
+}
+#card p + p {
+  margin-top: 0;
+  text-indent: 1.4em;
+}
+.fl {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform;
+}
+#questions {
+  background: var(--sun);
+  padding: clamp(110px, 13vw, 210px) var(--pad) clamp(100px, 12vw, 190px);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px clamp(36px, 7vw, 120px);
+  align-items: start;
+}
+#questions h2 {
+  font-size: clamp(54px, 7vw, 120px);
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 78px;
+  font:
+    clamp(23px, 1.9vw, 31px)/1.15 Gloock,
+    serif;
+  color: var(--red);
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '';
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: url(/images/ck.webp) 50% / contain no-repeat;
+  transition: transform 420ms var(--out);
+}
+details[open] summary::after {
+  transform: rotate(200deg) scale(1.18);
+}
+details {
+  border-top: 2px solid #c4161f55;
+  interpolate-size: allow-keywords;
+}
+details:last-child {
+  border-bottom: 2px solid #c4161f55;
+}
+details p {
+  padding: 0 54px 26px 0;
+  max-width: 58ch;
+}
+details::details-content {
+  height: 0;
+  overflow: hidden;
+  transition:
+    height 300ms var(--out),
+    content-visibility 300ms allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+@media (max-width: 860px) {
+  #kitchen,
+  #questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #track h2 {
+    width: 3.6em;
+  }
+}
