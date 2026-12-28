@@ -18,18 +18,18 @@ export function KitchenNote() {
       <img
         className="fl"
         data-s=".22"
-        src="/images/k-cherry.webp"
+        src="/images/cherries.webp"
         alt=""
         loading="lazy"
-        style={{ width: 'clamp(90px,11vw,180px)', left: '38%', top: '7%' }}
+        style={{ width: 'clamp(104px,11vw,176px)', left: '30%', top: '9%' }}
       />
       <img
         className="fl"
         data-s="-.16"
-        src="/images/k-choc.webp"
+        src="/images/chocolate.webp"
         alt=""
         loading="lazy"
-        style={{ width: 'clamp(44px,5vw,84px)', right: '6%', top: '9%' }}
+        style={{ width: 'clamp(104px,10vw,160px)', left: '31%', bottom: '9%' }}
       />
       <h2>A note from the kitchen</h2>
       <div id="card">

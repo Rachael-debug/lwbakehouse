@@ -41,7 +41,7 @@
   flex: none;
   position: relative;
   overflow: hidden;
-  width: min(80vw, 58vh, 560px);
+  width: min(80vw, 54vh, 480px);
   height: min(68vh, 620px);
   padding: clamp(20px, 2.4vw, 38px);
   transform: rotate(var(--r));

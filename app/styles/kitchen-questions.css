@@ -36,18 +36,19 @@
   will-change: transform;
 }
 @media (max-width: 860px) {
-  /* clear of the heading, which is the full width of a phone */
+  /* the cherries rest on the top line of the heading */
   #kitchen {
-    padding-top: 150px;
+    padding-top: 160px;
   }
   #kitchen .fl:nth-of-type(1) {
-    left: 56% !important;
-    top: 44px !important;
+    left: 46% !important;
+    top: 42px !important;
   }
   #kitchen .fl:nth-of-type(2) {
     right: auto !important;
-    left: 9%;
-    top: 78px !important;
+    left: 6% !important;
+    top: 62px !important;
+    bottom: auto !important;
   }
 }
 #questions {

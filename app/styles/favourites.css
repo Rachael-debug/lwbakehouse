@@ -54,7 +54,7 @@
   padding: 0 var(--pad);
   grid-template-columns: auto auto minmax(0, 1fr);
 }
-.b:nth-child(3) .in b {
+.b:nth-child(3) .in > b {
   margin-left: 18px;
 }
 .ph {
@@ -133,15 +133,18 @@
   max-width: 40ch;
   margin-bottom: 14px;
 }
-.in b {
+.in > b {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .b:nth-child(2) .in {
   grid-template-columns: minmax(0, 1fr);
 }
-.in .pill {
-  justify-self: start;
+.acts {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .note {
   position: absolute;
@@ -213,6 +216,13 @@
   }
   .b:nth-child(3) .ph {
     aspect-ratio: 5/4.4;
+  }
+  .acts {
+    gap: 8px;
+  }
+  .acts .pill {
+    padding: 0 15px;
+    font-size: 16px;
   }
   #seal {
     right: 12px;

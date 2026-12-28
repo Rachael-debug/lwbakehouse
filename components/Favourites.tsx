@@ -6,6 +6,7 @@ import { between, clamp, onScreen, prefersStill, useFrame } from '@/lib/motion';
 import { site } from '@/lib/site';
 import { useTravel } from '@/lib/travel';
 import { AddButton } from './AddButton';
+import { Label } from './Label';
 
 const tilt = [-1.2, 1.6, 0];
 const tape = [
@@ -121,7 +122,24 @@ export function Favourites() {
                 {naira(b.price)} {b.unit}
               </b>
               <p>{b.short}</p>
-              <AddButton bake={b} />
+              <div className="acts">
+                <AddButton bake={b} />
+                <Link
+                  className="pill alt"
+                  href={`/bakes/${b.id}`}
+                  aria-label={`Learn more about our ${b.name.toLowerCase()}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                    e.preventDefault();
+                    go(
+                      `/bakes/${b.id}`,
+                      e.currentTarget.closest('.b')!.querySelector<HTMLElement>('.ph img'),
+                    );
+                  }}
+                >
+                  <Label>Learn more</Label>
+                </Link>
+              </div>
             </div>
           </article>
         ))}
