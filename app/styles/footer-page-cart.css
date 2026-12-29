@@ -14,25 +14,27 @@
   z-index: 0;
   background: var(--red);
   color: #ffeec2;
-  min-height: min(84vh, 760px);
-  padding: 120px var(--pad) 26px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 36px;
+  padding: clamp(104px, 9.5vw, 170px) var(--pad) 0;
   overflow: hidden;
 }
-#foot .up {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 30px;
-  flex-wrap: wrap;
+#foot .main {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  gap: clamp(36px, 6vw, 110px);
+  align-items: center;
+}
+#foot .mark {
+  width: 100%;
+  height: auto;
+}
+#foot .side {
+  display: grid;
+  gap: clamp(20px, 2.2vw, 34px);
+  justify-items: start;
 }
 #foot h2 {
   color: #ffeec2;
-  font-size: clamp(38px, 4.8vw, 80px);
-  max-width: 11ch;
+  font-size: clamp(40px, 4.9vw, 88px);
 }
 #foot .pill {
   background: #ffd95e;
@@ -51,68 +53,115 @@
 #foot nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
+  gap: 0 clamp(16px, 1.55vw, 26px);
 }
 #foot nav a {
+  font-size: clamp(15px, 1.3vw, 18px);
   color: inherit;
   font-weight: 600;
   text-decoration: none;
-  padding: 11px 0;
+  padding: 10px 0;
 }
-#sig {
-  height: clamp(150px, 19vw, 320px);
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(18px, 2.6vw, 44px);
-  margin-right: calc(var(--pad) * -1);
-  overflow: hidden;
+#foot small {
+  display: block;
+  margin-top: 28px;
+  font-size: 15px;
 }
-#sig img {
-  flex: none;
-  width: auto;
-  height: 100%;
-  /* the lettering dips below the foot of the house, so the street lines up with the house */
-  margin-bottom: 0;
+/* chocolate chips from the bitten house, thickest along the very bottom */
+#chips {
+  position: relative;
+  height: clamp(104px, 11vw, 190px);
+  margin: 8px calc(var(--pad) * -1) 0;
 }
-#sig img + img {
-  margin-bottom: clamp(9px, 1.18vw, 20px);
+#chips i {
+  position: absolute;
+  inset: 0;
+  background: url(/images/chips0.svg) 50% 100% / auto 100% repeat-x;
+  transform: translateY(-46px);
+  opacity: 0;
 }
-@media (max-width: 700px) {
+#chips i:nth-child(2) {
+  background-image: url(/images/chips1.svg);
+  transform: translateY(-86px);
+}
+#chips i:nth-child(3) {
+  background-image: url(/images/chips2.svg);
+  transform: translateY(-130px);
+}
+#chips.down i {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 620ms cubic-bezier(0.34, 1.35, 0.5, 1),
+    opacity 160ms ease;
+}
+#chips.down i:nth-child(2) {
+  transition-delay: 90ms;
+}
+#chips.down i:nth-child(3) {
+  transition-delay: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #chips i,
+  #chips i:nth-child(n) {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+}
+@media (max-width: 860px) {
   /* the whole footer has to fit above a phone's toolbars */
   #foot {
-    padding-top: 84px;
-    gap: 26px;
+    padding-top: 78px;
   }
-  #foot .up {
-    gap: 20px;
+  #foot .main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
-  #foot h2 br {
-    display: none;
+  #foot .mark {
+    width: min(78%, 420px);
+  }
+  #foot .side {
+    gap: 16px;
   }
   #foot h2 {
-    font-size: 34px;
-    max-width: none;
+    font-size: clamp(33px, 8.9vw, 56px);
   }
   #foot .acts {
     gap: 8px;
   }
   #foot .acts .pill {
-    padding: 0 16px;
+    padding: 0 13px;
     font-size: 15px;
   }
-  #sig {
-    height: 138px;
+  #foot nav {
+    gap: 0 24px;
   }
-  #sig img + img {
-    display: none;
+  #foot nav a {
+    font-size: 17px;
+    padding: 9px 0;
+  }
+  #foot small {
+    margin-top: 6px;
+  }
+  #chips {
+    height: 92px;
+    margin-top: 2px;
   }
 }
-#foot small {
-  font-size: 15px;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 24px;
+@media (max-width: 860px) and (max-height: 640px) {
+  #foot {
+    padding-top: 70px;
+  }
+  #foot .mark {
+    width: 46%;
+  }
+  #foot .main {
+    gap: 14px;
+  }
+  #chips {
+    height: 68px;
+  }
 }
 #pg {
   min-height: 100svh;
