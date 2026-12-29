@@ -14,38 +14,43 @@
   z-index: 0;
   background: var(--red);
   color: #ffeec2;
-  padding: clamp(104px, 9.5vw, 170px) var(--pad) 0;
+  padding: clamp(104px, 10vw, 190px) var(--pad) 0;
+  box-shadow: 0 2px 0 var(--red);
   overflow: hidden;
   /* a sideways swipe brushes the chips, an up or down swipe still scrolls */
   touch-action: pan-y;
 }
 #foot .main,
-#foot small {
+#foot .base {
   position: relative;
   z-index: 1;
 }
 #foot .main {
-  display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
-  gap: clamp(36px, 6vw, 110px);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  gap: 48px;
 }
 #foot .mark {
-  width: 100%;
+  flex: none;
+  width: clamp(300px, 28vw, 500px);
   height: auto;
 }
 #foot .side {
   display: grid;
-  gap: clamp(20px, 2.2vw, 34px);
+  gap: clamp(22px, 2vw, 32px);
   justify-items: start;
 }
 #foot h2 {
   color: #ffeec2;
-  font-size: clamp(40px, 4.9vw, 88px);
+  font-size: clamp(34px, 3.5vw, 62px);
 }
 #foot .pill {
   background: #ffd95e;
   color: #8f0f17;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 16px;
 }
 #foot .acts {
   display: flex;
@@ -57,28 +62,32 @@
   color: #ffeec2;
   box-shadow: inset 0 0 0 2px #ffd95e;
 }
+#foot .base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  margin-top: clamp(52px, 5.4vw, 100px);
+}
 #foot nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 clamp(16px, 1.55vw, 26px);
+  gap: 0 30px;
 }
 #foot nav a {
-  font-size: clamp(15px, 1.3vw, 18px);
   color: inherit;
-  font-weight: 600;
+  font-size: 16px;
   text-decoration: none;
   padding: 10px 0;
 }
 #foot small {
-  display: block;
-  margin-top: 28px;
-  font-size: 15px;
+  font-size: 14px;
 }
 /* chocolate chips from the bitten house, thickest along the very bottom */
 #chips {
   position: relative;
-  height: clamp(104px, 11vw, 190px);
-  margin: 8px calc(var(--pad) * -1) 0;
+  height: clamp(88px, 8.4vw, 150px);
+  margin: clamp(20px, 2.4vw, 44px) calc(var(--pad) * -1) 0;
 }
 #chips canvas {
   position: absolute;
@@ -87,58 +96,82 @@
   width: 100%;
   pointer-events: none;
 }
+@media (hover: hover) {
+  #foot nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
 @media (max-width: 860px) {
   /* the whole footer has to fit above a phone's toolbars */
   #foot {
-    padding-top: 78px;
+    padding-top: 88px;
   }
   #foot .main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    display: grid;
+    justify-items: start;
+    gap: 34px;
   }
   #foot .mark {
-    width: min(78%, 420px);
+    width: clamp(180px, 50vw, 340px);
   }
   #foot .side {
-    gap: 16px;
+    gap: 20px;
   }
   #foot h2 {
-    font-size: clamp(33px, 8.9vw, 56px);
+    font-size: clamp(28px, 7.6vw, 46px);
   }
   #foot .acts {
     gap: 8px;
   }
   #foot .acts .pill {
-    padding: 0 13px;
-    font-size: 15px;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  #foot .base {
+    display: block;
+    margin-top: 32px;
   }
   #foot nav {
-    gap: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 0 34px;
   }
   #foot nav a {
-    font-size: 17px;
-    padding: 9px 0;
+    font-size: 15px;
+    padding: 10px 0;
   }
   #foot small {
-    margin-top: 6px;
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
   }
   #chips {
-    height: 92px;
-    margin-top: 2px;
+    height: 78px;
+    margin-top: 16px;
   }
 }
 @media (max-width: 860px) and (max-height: 640px) {
   #foot {
-    padding-top: 70px;
+    padding-top: 66px;
   }
   #foot .mark {
-    width: 46%;
+    width: 42vw;
   }
   #foot .main {
-    gap: 14px;
+    gap: 22px;
+  }
+  #foot .side {
+    gap: 16px;
+  }
+  #foot .base {
+    margin-top: 16px;
   }
   #chips {
-    height: 68px;
+    height: 62px;
+    margin-top: 8px;
   }
 }
 #pg {

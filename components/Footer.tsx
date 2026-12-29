@@ -33,16 +33,18 @@ export function Footer() {
               <Label>{`WhatsApp ${site.whatsappLabel}`}</Label>
             </a>
           </div>
-          <nav aria-label="Footer">
-            <a href="#favourites">Our bakes</a>
-            <a href="#build">Build a box</a>
-            <a href="#gift">Gifts</a>
-            <a href="#steps">How to order</a>
-            <a href="#questions">Questions</a>
-          </nav>
         </div>
       </div>
-      {!site.confirmed && <small>Sample menu, prices and order times.</small>}
+      <div className="base">
+        <nav aria-label="Footer">
+          <a href="#favourites">Our bakes</a>
+          <a href="#build">Build a box</a>
+          <a href="#gift">Gifts</a>
+          <a href="#steps">How to order</a>
+          <a href="#questions">Questions</a>
+        </nav>
+        {!site.confirmed && <small>Sample menu, prices and order times.</small>}
+      </div>
       <Crumbs />
     </footer>
   );
