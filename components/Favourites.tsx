@@ -108,7 +108,7 @@ export function Favourites() {
                       <text x="100" y="86" fontFamily="Brush" fontSize="27">
                         best with
                       </text>
-                      <text x="100" y="124" fontFamily="Molle" fontStyle="italic" fontSize="41">
+                      <text x="100" y="124" fontFamily="Brush" fontSize="52">
                         butter
                       </text>
                     </g>

@@ -1,25 +1,10 @@
 'use client';
-import { useEffect, useRef } from 'react';
 import { useOrder } from '@/lib/order';
 import { site, whatsappLink } from '@/lib/site';
 import { Label } from './Label';
 
 export function Footer() {
   const { setOpen } = useOrder();
-  const sig = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    // Fit the signature to the width of the screen.
-    const fit = () => {
-      const s = sig.current;
-      if (!s) return;
-      s.style.fontSize = '100px';
-      s.style.fontSize = `${((document.documentElement.clientWidth * 0.9) / s.offsetWidth) * 100}px`;
-    };
-    fit();
-    document.fonts.ready.then(fit);
-    addEventListener('resize', fit);
-    return () => removeEventListener('resize', fit);
-  }, []);
   return (
     <footer id="foot">
       <div className="up">
@@ -38,9 +23,21 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <p id="sig" aria-hidden="true">
-        <span ref={sig}>La Weekend</span>
-      </p>
+      {/* eslint-disable @next/next/no-img-element */}
+      <div id="sig" aria-hidden="true">
+        <img src="/images/logo-cream.svg" alt="" width={759} height={350} loading="lazy" />
+        {/* the rest of the street */}
+        {[62, 44, 70, 38, 54, 74, 46].map((size, i) => (
+          <img
+            key={i}
+            src="/images/house.svg"
+            alt=""
+            loading="lazy"
+            style={{ height: `${size}%`, '--d': `${i * 70}ms` } as React.CSSProperties}
+          />
+        ))}
+      </div>
+      {/* eslint-enable @next/next/no-img-element */}
       <div>
         <nav aria-label="Footer">
           <a href="#favourites">Our bakes</a>

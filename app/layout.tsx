@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: site.name,
     description: site.description,
-    images: [{ url: '/og.jpg', width: 1200, height: 630 }],
+    images: [{ url: '/share.jpg', width: 1200, height: 630 }],
     type: 'website',
   },
   twitter: { card: 'summary_large_image' },
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="preload"
           as="font"
           type="font/woff2"
-          href="/fonts/molle.woff2"
+          href="/fonts/gloock.woff2"
           crossOrigin="anonymous"
         />
       </head>

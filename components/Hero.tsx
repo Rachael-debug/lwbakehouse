@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { film } from '@/lib/film';
+import { film, openingLogo } from '@/lib/film';
 import { between, clamp, mix, prefersStill, progress, useFrame } from '@/lib/motion';
 
 const COLS = 6,
@@ -8,15 +8,15 @@ const COLS = 6,
   RATIO = 2400 / 1355;
 /** Snapshots visible before you scroll: column, row, x, y, phone x, phone y, size, tilt. x and y are fractions of the screen. */
 const SEEN = [
-  [2, 1, 0.37, 0.555, 0.3, 0.36, 1.42, -7],
-  [3, 1, 0.535, 0.68, 0.72, 0.47, 1.2, 5],
-  [0, 1, 0.14, 0.53, 0.15, 0.49, 1.25, 6],
-  [1, 1, 0.245, 0.68, 0.45, 0.59, 1, -10],
-  [4, 2, 0.845, 0.56, 0.86, 0.345, 1.35, 8],
-  [5, 1, 0.95, 0.67, 0.92, 0.6, 0.92, -8],
-  [3, 0, 0.685, 0.545, 0.55, 0.265, 1.08, -4],
-  [0, 3, 0.055, 0.66, 0.11, 0.645, 0.92, 9],
-  [2, 3, 0.44, 0.755, 0.75, 0.665, 0.82, -6],
+  [2, 1, 0.355, 0.7, 0.3, 0.36, 1.3, -7],
+  [3, 1, 0.615, 0.71, 0.72, 0.47, 1.22, 5],
+  [0, 1, 0.098, 0.335, 0.15, 0.49, 1.5, -5],
+  [1, 1, 0.185, 0.565, 0.45, 0.59, 1.15, 7],
+  [4, 2, 0.895, 0.33, 0.86, 0.345, 1.5, 6],
+  [5, 1, 0.925, 0.64, 0.92, 0.6, 1.05, -8],
+  [3, 0, 0.79, 0.565, 0.55, 0.265, 1.12, -4],
+  [0, 3, 0.062, 0.69, 0.11, 0.645, 1.02, 9],
+  [2, 3, 0.488, 0.745, 0.75, 0.665, 0.86, -4],
 ];
 type Tile = {
   c: number;
@@ -61,6 +61,7 @@ export function Hero() {
     W: 0,
     H: 0,
     squash: 1,
+    top: 0.255,
     D: 1,
     mx: 0,
     my: 0,
@@ -90,8 +91,14 @@ export function Hero() {
       s.W = r.width;
       s.H = r.height;
       s.D = Math.min(devicePixelRatio || 1, 2, 2600 / s.W);
-      // Short phones: pull the photos up so they stop above the words
-      s.squash = clamp((words.current!.offsetTop - s.H * 0.335) / (s.H * 0.41), 0.4, 1);
+      // Phones: the photos fill the gap between the logo and the words
+      const logo = openingLogo(s.W, innerHeight);
+      s.top = (logo.y + logo.h + s.W * 0.135) / s.H;
+      s.squash = clamp(
+        (words.current!.offsetTop - 14 - s.W * 0.11 - s.top * s.H) / (s.H * 0.41),
+        0.25,
+        1,
+      );
       c.width = s.W * s.D;
       c.height = s.H * s.D;
     };
@@ -161,7 +168,7 @@ export function Hero() {
       const reach = Math.hypot(W, H) * 0.75 * t.far;
       const sx = t.seen ? W * t.seen[tall ? 4 : 2] : W / 2 + Math.cos(t.angle) * reach,
         sy = t.seen
-          ? H * (tall ? 0.255 + (1 - s.squash) * 0.05 + (t.seen[5] - 0.255) * s.squash : t.seen[3])
+          ? H * (tall ? s.top + (t.seen[5] - 0.265) * s.squash : t.seen[3])
           : H / 2 + Math.sin(t.angle) * reach;
       const loose = 1 - e,
         live = s.still ? 0 : loose,

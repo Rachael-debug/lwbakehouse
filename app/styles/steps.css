@@ -48,7 +48,7 @@
 }
 .st em {
   font:
-    italic 400 clamp(90px, 13vw, 200px)/0.8 Molle,
+    400 clamp(90px, 13vw, 200px)/0.8 Brush,
     cursive;
   color: var(--red);
   display: block;

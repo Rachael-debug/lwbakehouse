@@ -21,17 +21,14 @@
   z-index: 20;
   left: 0;
   top: 0;
-  margin: 0;
-  font:
-    italic 400 100px/1 Molle,
-    cursive;
-  color: var(--red);
-  white-space: nowrap;
+  width: 759px;
   transform-origin: 0 0;
   will-change: transform;
-  padding: 0.02em 0.1em 0.1em 0.05em;
-  text-decoration: none;
   visibility: hidden;
+}
+#logo img {
+  width: 100%;
+  height: auto;
 }
 #bar {
   position: fixed;
@@ -91,6 +88,7 @@
   letter-spacing: -0.01em;
 }
 #say .pill {
+  flex: none;
   pointer-events: auto;
 }
 @media (max-width: 860px) {

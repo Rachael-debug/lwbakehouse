@@ -48,9 +48,6 @@
   color: #ffeec2;
   box-shadow: inset 0 0 0 2px #ffd95e;
 }
-#sig span {
-  display: inline-block;
-}
 #foot nav {
   display: flex;
   flex-wrap: wrap;
@@ -63,12 +60,52 @@
   padding: 11px 0;
 }
 #sig {
-  font:
-    italic 400 14vw/0.95 Molle,
-    cursive;
-  color: #ffd95e;
-  white-space: nowrap;
-  margin: 0 0 0 -0.04em;
+  height: clamp(150px, 19vw, 320px);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(18px, 2.6vw, 44px);
+  margin-right: calc(var(--pad) * -1);
+  overflow: hidden;
+}
+#sig img {
+  flex: none;
+  width: auto;
+  height: 100%;
+  /* the lettering dips below the foot of the house, so the street lines up with the house */
+  margin-bottom: 0;
+}
+#sig img + img {
+  margin-bottom: clamp(9px, 1.18vw, 20px);
+}
+@media (max-width: 700px) {
+  /* the whole footer has to fit above a phone's toolbars */
+  #foot {
+    padding-top: 84px;
+    gap: 26px;
+  }
+  #foot .up {
+    gap: 20px;
+  }
+  #foot h2 br {
+    display: none;
+  }
+  #foot h2 {
+    font-size: 34px;
+    max-width: none;
+  }
+  #foot .acts {
+    gap: 8px;
+  }
+  #foot .acts .pill {
+    padding: 0 16px;
+    font-size: 15px;
+  }
+  #sig {
+    height: 138px;
+  }
+  #sig img + img {
+    display: none;
+  }
 }
 #foot small {
   font-size: 15px;
