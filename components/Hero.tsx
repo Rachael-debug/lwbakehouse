@@ -73,11 +73,17 @@ export function Hero() {
   useEffect(() => {
     const s = v.current;
     s.still = prefersStill();
-    s.photo = new Image();
-    s.photo.src =
-      innerWidth * Math.min(devicePixelRatio, 2) > 1500 || innerWidth < 700
-        ? '/images/table.webp'
-        : '/images/table-s.webp';
+    const photo = new Image(),
+      src =
+        innerWidth * Math.min(devicePixelRatio, 2) > 1500 || innerWidth < 700
+          ? '/images/table.webp'
+          : '/images/table-s.webp';
+    let again: ReturnType<typeof setTimeout>;
+    photo.onerror = () => {
+      again = setTimeout(() => (photo.src = src), 2000);
+    };
+    photo.src = src;
+    s.photo = photo;
     const size = () => {
       const c = canvas.current!,
         r = c.parentElement!.getBoundingClientRect();
@@ -101,6 +107,8 @@ export function Hero() {
     addEventListener('resize', size);
     addEventListener('pointermove', mouse);
     return () => {
+      clearTimeout(again);
+      photo.onerror = null;
       removeEventListener('resize', size);
       removeEventListener('pointermove', mouse);
     };

@@ -4,6 +4,8 @@ import { BOX_PRICE, naira, pieces } from '@/lib/menu';
 import type { Piece } from '@/lib/menu';
 import { between, blend, clamp, mix, prefersStill, progress, useFrame } from '@/lib/motion';
 import { useOrder } from '@/lib/order';
+import { loadStrips } from '@/lib/strips';
+import type { Strips } from '@/lib/strips';
 import { Label } from './Label';
 
 const line = 'Nobody has ever been sad while holding a warm cookie';
@@ -62,7 +64,7 @@ export function BakeAndBox() {
     p: 0,
     last: '',
     still: false,
-    strips: [] as HTMLImageElement[],
+    strips: null as Strips | null,
   });
   const [filling, setFilling] = useState(false);
 
@@ -139,10 +141,13 @@ export function BakeAndBox() {
 
   function dough(frame: number, lift: number, turn: number) {
     const s = g.current,
-      i = Math.min(FRAMES - 1, Math.round(frame)),
-      key = `${i}|${lift.toFixed(2)}|${lift > 0.01 ? turn.toFixed(0) : 0}`,
-      strip = s.strips[Math.floor(i / PER_STRIP)];
-    if (key === s.last || !strip?.complete || !strip.naturalWidth) return;
+      want = Math.min(FRAMES - 1, Math.round(frame)),
+      found = s.strips?.near(Math.floor(want / PER_STRIP));
+    if (!found) return;
+    const [strip, n] = found,
+      i = clamp(want, n * PER_STRIP, n * PER_STRIP + PER_STRIP - 1),
+      key = `${i}|${lift.toFixed(2)}|${lift > 0.01 ? turn.toFixed(0) : 0}`;
+    if (key === s.last) return;
     s.last = key;
     const c = canvas.current!,
       x = c.getContext('2d')!,
@@ -172,10 +177,11 @@ export function BakeAndBox() {
     if (!el || !stage.current) return;
     const r = el.getBoundingClientRect();
     // fetched when the reader is getting close, so the opening photo has the connection to itself
-    if (!s.strips.length && r.top < innerHeight * 3)
-      [0, 5, 2, 4, 1, 3].forEach((i) => {
-        s.strips[i] = Object.assign(new Image(), { src: `/images/bake${i}.webp` });
-      });
+    if (!s.strips && r.top < innerHeight * 3)
+      s.strips = loadStrips(
+        Array.from({ length: FRAMES / PER_STRIP }, (_, i) => `/images/bake${i}.webp`),
+        [0, 5, 2, 4, 1, 3],
+      );
     if (r.top > innerHeight || r.bottom < 0) return;
     // the words light up while the sentence rises into view
     const lit = s.still ? 1 : clamp((innerHeight * 0.72 - r.top) / (innerHeight * 0.72)),

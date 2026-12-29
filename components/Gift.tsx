@@ -3,6 +3,8 @@ import { useRef } from 'react';
 import { naira, WRAP_PRICE } from '@/lib/menu';
 import { clamp, prefersStill, useFrame } from '@/lib/motion';
 import { useOrder } from '@/lib/order';
+import { loadStrips } from '@/lib/strips';
+import type { Strips } from '@/lib/strips';
 import { Label } from './Label';
 
 // A 3D box filmed in 30 frames, three to a strip: lid on, ribbon round, bow tied, tag down.
@@ -17,7 +19,7 @@ export function Gift() {
   const section = useRef<HTMLElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     tag = useRef<HTMLDivElement>(null);
-  const strips = useRef<HTMLImageElement[]>([]),
+  const strips = useRef<Strips | null>(null),
     shown = useRef(-1);
   const name = state.to.trim() || 'someone lovely';
 
@@ -27,15 +29,18 @@ export function Gift() {
     const r = el.getBoundingClientRect(),
       vh = innerHeight;
     if (r.top > vh * 3 || r.bottom < -vh) return;
-    if (!strips.current.length)
-      [0, 9, 1, 2, 5, 3, 4, 7, 6, 8].forEach((i) => {
-        strips.current[i] = Object.assign(new Image(), { src: `/images/gift-shine${i}.webp` });
-      });
+    strips.current ??= loadStrips(
+      Array.from({ length: FRAMES / PER_STRIP }, (_, i) => `/images/gift-shine${i}.webp`),
+      [0, 9, 1, 2, 5, 3, 4, 7, 6, 8],
+    );
     if (r.top > vh || r.bottom < 0) return;
     const t = prefersStill() ? 1 : clamp((-vh * 0.06 - r.top) / (r.height - vh * 1.25)),
-      f = Math.round(t * (FRAMES - 1)),
-      strip = strips.current[Math.floor(f / PER_STRIP)];
-    if (f !== shown.current && strip?.complete && strip.naturalWidth) {
+      want = Math.round(t * (FRAMES - 1)),
+      found = strips.current.near(Math.floor(want / PER_STRIP));
+    if (!found) return;
+    const [strip, s] = found,
+      f = clamp(want, s * PER_STRIP, s * PER_STRIP + PER_STRIP - 1);
+    if (f !== shown.current) {
       shown.current = f;
       canvas.current
         .getContext('2d', { alpha: false })!
