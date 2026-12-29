@@ -215,3 +215,8 @@ img {
     transition: none !important;
   }
 }
+
+/* on the red footer the dot turns butter yellow */
+#cur.light {
+  background: #ffd95e;
+}

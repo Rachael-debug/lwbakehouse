@@ -16,6 +16,13 @@
   color: #ffeec2;
   padding: clamp(104px, 9.5vw, 170px) var(--pad) 0;
   overflow: hidden;
+  /* a sideways swipe brushes the chips, an up or down swipe still scrolls */
+  touch-action: pan-y;
+}
+#foot .main,
+#foot small {
+  position: relative;
+  z-index: 1;
 }
 #foot .main {
   display: grid;
@@ -73,41 +80,12 @@
   height: clamp(104px, 11vw, 190px);
   margin: 8px calc(var(--pad) * -1) 0;
 }
-#chips i {
+#chips canvas {
   position: absolute;
-  inset: 0;
-  background: url(/images/chips0.svg) 50% 100% / auto 100% repeat-x;
-  transform: translateY(-46px);
-  opacity: 0;
-}
-#chips i:nth-child(2) {
-  background-image: url(/images/chips1.svg);
-  transform: translateY(-86px);
-}
-#chips i:nth-child(3) {
-  background-image: url(/images/chips2.svg);
-  transform: translateY(-130px);
-}
-#chips.down i {
-  transform: none;
-  opacity: 1;
-  transition:
-    transform 620ms cubic-bezier(0.34, 1.35, 0.5, 1),
-    opacity 160ms ease;
-}
-#chips.down i:nth-child(2) {
-  transition-delay: 90ms;
-}
-#chips.down i:nth-child(3) {
-  transition-delay: 180ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  #chips i,
-  #chips i:nth-child(n) {
-    transform: none;
-    opacity: 1;
-    transition: none;
-  }
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  pointer-events: none;
 }
 @media (max-width: 860px) {
   /* the whole footer has to fit above a phone's toolbars */

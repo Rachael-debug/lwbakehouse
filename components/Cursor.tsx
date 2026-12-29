@@ -17,6 +17,7 @@ export function Cursor() {
       c.current.mode = words ? 'big' : hit ? 'off' : 'dot';
       if (words) ref.current.firstElementChild!.textContent = words;
       ref.current.classList.toggle('big', !!words);
+      ref.current.classList.toggle('light', !!target?.closest('#foot'));
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
