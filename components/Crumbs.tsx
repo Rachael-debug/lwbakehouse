@@ -37,6 +37,7 @@ export function Crumbs() {
     owed: 0,
     last: 0,
     steps: 0,
+    since: 0,
   });
 
   /** Lays the table: floor, sides, and the crumbs waiting above it. */
@@ -177,7 +178,8 @@ export function Crumbs() {
         w.tip = null;
       }
       M.Engine.update(engine, STEP);
-      let most = 0;
+      let most = 0,
+        sum = 0;
       for (const { body, wait } of w.crumbs) {
         if (wait >= w.steps) {
           most = 9;
@@ -185,9 +187,12 @@ export function Crumbs() {
         }
         // nothing that is pushed shoots off upwards
         if (body.velocity.y < -5.5) M.Body.setVelocity(body, { x: body.velocity.x, y: -5.5 });
-        most = Math.max(most, body.speed + body.angularSpeed * 6);
+        most = Math.max(most, body.speed);
+        sum += body.speed;
       }
-      w.quiet = most < 0.16 ? w.quiet + 1 : 0;
+      // a tight pile always trembles a hair, so judge the whole heap and not its worst crumb
+      w.quiet = most < 0.9 && sum / w.crumbs.length < 0.1 ? w.quiet + 1 : 0;
+      w.since++;
     };
 
     draw.current = () => {
@@ -240,7 +245,7 @@ export function Crumbs() {
 
     const wake = () => {
       w.awake = w.falling;
-      w.quiet = 0;
+      w.quiet = w.since = 0;
     };
     const move = (e: PointerEvent) => {
       const r = c.getBoundingClientRect();
@@ -311,7 +316,7 @@ export function Crumbs() {
     }
     draw.current();
     // everything has come to rest, so stop working until somebody touches it
-    if (w.quiet > 24) w.awake = false;
+    if (w.quiet > 20 || w.since > 480) w.awake = false;
   });
 
   return (
