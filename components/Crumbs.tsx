@@ -115,6 +115,8 @@ export function Crumbs() {
           frictionStatic: 1.4,
           frictionAir: 0.012,
           slop: 0.04,
+          // the biggest pieces are too heavy to brush aside, so a tap never chases them away
+          collisionFilter: more.breaks === 2 ? { category: 1, mask: 1 } : { category: 1, mask: 3 },
         });
       const own = body.vertices.map((p) => ({
         x: (p.x - body.position.x) * 1.04,
@@ -356,7 +358,11 @@ export function Crumbs() {
         if (!w.tip) {
           // the fingertip grows from nothing, so arriving in a pile parts it instead of blasting it
           w.tipSize = 2;
-          w.tip = M.Bodies.circle(w.target.x, w.target.y, 2, { isStatic: true, friction: 0.5 });
+          w.tip = M.Bodies.circle(w.target.x, w.target.y, 2, {
+            isStatic: true,
+            friction: 0.5,
+            collisionFilter: { category: 2, mask: 1 },
+          });
           M.Composite.add(engine.world, w.tip);
         }
         if (w.tipSize < TIP) {
