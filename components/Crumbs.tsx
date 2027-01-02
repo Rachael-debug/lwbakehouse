@@ -10,7 +10,51 @@ const TIP = 20;
 const CHOC = ['#3a140c', '#4a1c10', '#2b0d07'],
   COOKIE = ['#ffd95e', '#f2bd63'];
 
-type Crumb = { body: Matter.Body; shape: Path2D; colour: string; wait: number };
+type Point = { x: number; y: number };
+type Crumb = {
+  body: Matter.Body;
+  shape: Path2D;
+  colour: string;
+  wait: number;
+  /** Chocolate inside a big piece, in the piece's own space. */
+  chips?: Path2D;
+  studs?: Point[][];
+  /** How many more times it can be broken. */
+  breaks: number;
+};
+
+/** The part of a convex shape on the left of a line through `o` in direction `a`. */
+function cut(shape: Point[], o: Point, a: number) {
+  const nx = -Math.sin(a),
+    ny = Math.cos(a),
+    side = (p: Point) => (p.x - o.x) * nx + (p.y - o.y) * ny,
+    out: Point[] = [];
+  shape.forEach((p, i) => {
+    const q = shape[(i + 1) % shape.length],
+      sp = side(p),
+      sq = side(q);
+    if (sp >= 0) out.push(p);
+    if (sp >= 0 !== sq >= 0) {
+      const t = sp / (sp - sq);
+      out.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+    }
+  });
+  return out;
+}
+
+/** Straight broken sides, with only the very corners worn off. */
+function outline(pts: Point[], path = new Path2D(), worn = 0.26) {
+  const along = (a: Point, b: Point) =>
+    [a.x + (b.x - a.x) * worn, a.y + (b.y - a.y) * worn] as const;
+  pts.forEach((a, i) => {
+    const from = along(a, pts[(i + pts.length - 1) % pts.length]);
+    if (i) path.lineTo(...from);
+    else path.moveTo(...from);
+    path.quadraticCurveTo(a.x, a.y, ...along(a, pts[(i + 1) % pts.length]));
+  });
+  path.closePath();
+  return path;
+}
 
 function dice(seed: number) {
   let s = seed;
@@ -43,6 +87,7 @@ export function Crumbs() {
   /** Lays the table: floor, sides, and the crumbs waiting above it. */
   const set = useRef(() => {});
   const draw = useRef(() => {});
+  const snap = useRef<(at: Point) => boolean>(() => false);
   const step = useRef(() => {});
 
   useEffect(() => {
@@ -50,6 +95,58 @@ export function Crumbs() {
       el = band.current!,
       c = canvas.current!,
       foot = el.closest('footer')!;
+
+    /** One piece, from corners given around any point. */
+    const make = (
+      pts: Point[],
+      x: number,
+      y: number,
+      colour: string,
+      more: Partial<Crumb> = {},
+    ): Crumb => {
+      const M = w.M!,
+        body = M.Body.create({
+          vertices: M.Vertices.hull(pts.map((p) => ({ ...p })) as Matter.Vertex[]),
+          position: { x, y },
+          // heavy for their size, rough, and with no bounce in them at all
+          density: 0.004,
+          restitution: 0,
+          friction: 0.85,
+          frictionStatic: 1.4,
+          frictionAir: 0.012,
+          slop: 0.04,
+        });
+      const own = body.vertices.map((p) => ({
+        x: (p.x - body.position.x) * 1.04,
+        y: (p.y - body.position.y) * 1.04,
+      }));
+      // the body sits on its own centre of weight, so the chocolate has to move with it
+      const mid = M.Vertices.centre(M.Vertices.hull(pts.map((p) => ({ ...p })) as Matter.Vertex[])),
+        studs = more.studs?.map((stud) => stud.map((p) => ({ x: p.x - mid.x, y: p.y - mid.y })));
+      let chips: Path2D | undefined;
+      if (studs) {
+        chips = new Path2D();
+        for (const stud of studs) outline(stud, chips, 0.3);
+      }
+      return {
+        body,
+        colour,
+        wait: 0,
+        breaks: 0,
+        ...more,
+        studs,
+        chips,
+        shape: outline(own, undefined, more.studs ? 0.14 : 0.26),
+      };
+    };
+
+    /** A rough lump with this many corners. */
+    const lump = (r: number, corners: number, flat: number, rnd: () => number): Point[] =>
+      Array.from({ length: corners }, (_, i) => {
+        const a = ((i + rnd() * 0.7) / corners) * Math.PI * 2,
+          q = r * (0.8 + rnd() * 0.42);
+        return { x: q * Math.cos(a), y: q * Math.sin(a) * flat };
+      });
 
     set.current = () => {
       const M = w.M;
@@ -77,8 +174,39 @@ export function Crumbs() {
       // more of them under the bitten house than anywhere else
       const house = foot.querySelector('.mark')!.getBoundingClientRect(),
         bite = house.left + house.width * 0.8;
-      let room = width * deep * 0.36;
+      let room = width * deep * 0.33;
       w.crumbs = [];
+      // the big ones: pieces of the bitten house, chocolate and all, and they can be broken
+      const bigs = width < 700 ? 3 : width < 1300 ? 5 : 6;
+      for (let n = 0; n < bigs; n++) {
+        const R = Math.min(46, deep * (0.34 + rnd() * 0.07)),
+          flat = 0.76 + rnd() * 0.2,
+          studs: Point[][] = [];
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 6) * Math.PI * 2 + rnd() * 0.6,
+            q = i === 6 ? 0 : R * (0.5 + rnd() * 0.14),
+            at = { x: q * Math.cos(a), y: q * Math.sin(a) * flat };
+          studs.push(
+            lump(R * (0.1 + rnd() * 0.08), 5, 0.9, rnd).map((p) => ({
+              x: p.x + at.x,
+              y: p.y + at.y,
+            })),
+          );
+        }
+        const big = make(
+          lump(R, 8, flat, rnd),
+          Math.min(
+            width - R * 1.3,
+            Math.max(R * 1.3, ((n + 0.5 + (rnd() - 0.5) * 0.5) / bigs) * width),
+          ),
+          -R * 2 - rnd() * 60,
+          COOKIE[0],
+          { studs, breaks: 2, wait: n * 5 },
+        );
+        M.Body.setAngle(big.body, (rnd() - 0.5) * 1.2);
+        M.Body.setAngularVelocity(big.body, (rnd() - 0.5) * 0.05);
+        w.crumbs.push(big);
+      }
       while (room > 0 && w.crumbs.length < 250) {
         const roll = rnd(),
           cookie = rnd() < 0.24,
@@ -91,59 +219,132 @@ export function Crumbs() {
                 : roll < 0.68
                   ? 5.5 + rnd() * 3.5
                   : 2.6 + rnd() * 2);
-        const corners = 5 + Math.floor(rnd() * 3),
-          flat = 0.58 + rnd() * 0.4;
-        const pts = M.Vertices.hull(
-          Array.from({ length: corners }, (_, i) => {
-            const a = ((i + rnd() * 0.7) / corners) * Math.PI * 2,
-              q = r * (0.8 + rnd() * 0.42);
-            return { x: q * Math.cos(a), y: q * Math.sin(a) * flat } as Matter.Vector;
-          }) as Matter.Vertex[],
-        );
-        const near = rnd() < 0.3,
-          x = near ? bite + (rnd() + rnd() + rnd() - 1.5) * width * 0.16 : rnd() * width;
-        const body = M.Body.create({
-          vertices: pts,
-          position: { x: Math.min(width - r - 2, Math.max(r + 2, x)), y: -r - 10 - rnd() * 90 },
-          // heavy for their size, rough, and with no bounce in them at all
-          density: 0.004,
-          restitution: 0,
-          friction: 0.85,
-          frictionStatic: 1.4,
-          frictionAir: 0.012,
-          slop: 0.04,
-        });
-        // broken edges: straight sides, with only the very corners worn off
-        const shape = new Path2D(),
-          v = body.vertices.map((p) => [
-            (p.x - body.position.x) * 1.04,
-            (p.y - body.position.y) * 1.04,
-          ]),
-          along = (a: number[], b: number[], t: number) =>
-            [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] as const;
-        v.forEach((a, i) => {
-          const before = v[(i + v.length - 1) % v.length],
-            after = v[(i + 1) % v.length];
-          if (i) shape.lineTo(...along(a, before, 0.26));
-          else shape.moveTo(...along(a, before, 0.26));
-          shape.quadraticCurveTo(a[0], a[1], ...along(a, after, 0.26));
-        });
-        shape.closePath();
-        M.Body.setAngle(body, rnd() * 6.28);
-        M.Body.setAngularVelocity(body, (rnd() - 0.5) * 0.12);
-        const colours = cookie ? COOKIE : CHOC;
-        w.crumbs.push({
-          body,
-          shape,
-          colour: colours[Math.floor(rnd() * colours.length)],
+        const flat = 0.58 + rnd() * 0.4,
+          near = rnd() < 0.3,
+          x = near ? bite + (rnd() + rnd() + rnd() - 1.5) * width * 0.16 : rnd() * width,
+          colours = cookie ? COOKIE : CHOC;
+        const crumb = make(
+          lump(r, 5 + Math.floor(rnd() * 3), flat, rnd),
+          Math.min(width - r - 2, Math.max(r + 2, x)),
+          -r - 10 - rnd() * 90,
+          colours[Math.floor(rnd() * colours.length)],
           // poured out over a second or so, the big pieces first
-          wait: Math.floor(rnd() * 55 + (r < 5 * k ? 22 : 0)),
-        });
+          { wait: 8 + Math.floor(rnd() * 55 + (r < 5 * k ? 22 : 0)) },
+        );
+        M.Body.setAngle(crumb.body, rnd() * 6.28);
+        M.Body.setAngularVelocity(crumb.body, (rnd() - 0.5) * 0.12);
+        w.crumbs.push(crumb);
         room -= r * r * 2.9 * flat;
       }
       w.steps = 0;
       w.quiet = 0;
       w.tip = null;
+    };
+
+    /** Cracks the piece under (or right beside) the finger, from the spot that was touched. */
+    snap.current = (at) => {
+      const { M, engine } = w;
+      if (!M || !engine) return false;
+      let best: Crumb | null = null,
+        gap = TIP + 10;
+      for (const p of w.crumbs) {
+        if (!p.breaks || p.wait >= w.steps) continue;
+        const v = p.body.vertices;
+        let d = M.Vertices.contains(v, at as Matter.Vector) ? 0 : 1e9;
+        v.forEach((a, i) => {
+          const b = v[(i + 1) % v.length],
+            l = (b.x - a.x) ** 2 + (b.y - a.y) ** 2,
+            t = Math.min(
+              1,
+              Math.max(0, ((at.x - a.x) * (b.x - a.x) + (at.y - a.y) * (b.y - a.y)) / l),
+            );
+          d = Math.min(d, Math.hypot(a.x + (b.x - a.x) * t - at.x, a.y + (b.y - a.y) * t - at.y));
+        });
+        if (M.Vertices.contains(v, at as Matter.Vector)) d = 0;
+        if (d < gap) {
+          gap = d;
+          best = p;
+        }
+      }
+      if (!best) return false;
+      const old = best,
+        { body } = old,
+        co = Math.cos(body.angle),
+        si = Math.sin(body.angle);
+      // the piece in its own space, as it was before it turned
+      const own = body.vertices.map((p) => {
+        const x = p.x - body.position.x,
+          y = p.y - body.position.y;
+        return { x: x * co + y * si, y: y * co - x * si };
+      });
+      const tx = at.x - body.position.x,
+        ty = at.y - body.position.y,
+        // cracks start near the touch, but far enough in to make proper pieces
+        o = { x: (tx * co + ty * si) * 0.4, y: (ty * co - tx * si) * 0.4 };
+      const ways = old.breaks === 2 ? 4 : 3,
+        turn = Math.random() * 6.28,
+        rays = Array.from(
+          { length: ways },
+          (_, i) => turn + ((i + (Math.random() - 0.5) * 0.45) / ways) * 6.283,
+        );
+      M.Composite.remove(engine.world, body);
+      w.crumbs.splice(w.crumbs.indexOf(old), 1);
+      const fling = (c: Crumb, dx: number, dy: number, force: number) => {
+        const l = Math.hypot(dx, dy) || 1;
+        M.Body.setVelocity(c.body, {
+          x: body.velocity.x + (dx / l) * force,
+          y: body.velocity.y + (dy / l) * force * 0.5 - force * 0.55,
+        });
+        M.Body.setAngularVelocity(c.body, (Math.random() - 0.5) * 0.07);
+        M.Composite.add(engine.world, c.body);
+        w.crumbs.push(c);
+      };
+      rays.forEach((a, i) => {
+        const b = rays[(i + 1) % ways];
+        let part = cut(cut(own, o, a), o, b + Math.PI);
+        if (part.length < 3) return;
+        const mid = M.Vertices.centre(part as Matter.Vertex[]),
+          area = Math.abs(M.Vertices.area(part as Matter.Vertex[], true));
+        if (area < 20) return;
+        // a hair smaller, so the pieces are not born wedged into each other
+        part = part.map((p) => ({
+          x: mid.x + (p.x - mid.x) * 0.95,
+          y: mid.y + (p.y - mid.y) * 0.95,
+        }));
+        const studs = (old.studs ?? [])
+          .map((stud) => stud.map((p) => ({ x: p.x - mid.x, y: p.y - mid.y })))
+          .filter((stud) => stud.length > 2);
+        const px = mid.x * co - mid.y * si,
+          py = mid.x * si + mid.y * co;
+        const piece = make(
+          part.map((p) => ({ x: p.x - mid.x, y: p.y - mid.y })),
+          body.position.x + px,
+          body.position.y + py,
+          old.colour,
+          { studs, breaks: area > 240 ? old.breaks - 1 : 0, wait: -1 },
+        );
+        M.Body.setAngle(piece.body, body.angle);
+        fling(piece, px - (o.x * co - o.y * si), py - (o.x * si + o.y * co), 1.5);
+      });
+      // and the dust that comes with it
+      const dust = w.crumbs.length > 330 ? 0 : old.breaks === 2 ? 9 : 5;
+      for (let i = 0; i < dust; i++) {
+        const a = Math.random() * 6.28,
+          q = 3 + Math.random() * 9;
+        fling(
+          make(
+            lump(1.7 + Math.random() * 1.9, 5, 0.85, Math.random),
+            body.position.x + (o.x * co - o.y * si) + q * Math.cos(a),
+            body.position.y + (o.x * si + o.y * co) + q * Math.sin(a),
+            Math.random() < 0.7 ? COOKIE[i % 2] : CHOC[i % 3],
+            { wait: -1 },
+          ),
+          Math.cos(a),
+          Math.sin(a),
+          1.2 + Math.random() * 1.6,
+        );
+      }
+      return true;
     };
 
     step.current = () => {
@@ -200,13 +401,20 @@ export function Crumbs() {
         d = c.width / w.width;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, c.width, c.height);
-      for (const { body, shape, colour, wait } of w.crumbs) {
+      for (const { body, shape, colour, wait, chips } of w.crumbs) {
         if (wait >= w.steps) continue;
         const co = Math.cos(body.angle) * d,
           si = Math.sin(body.angle) * d;
         g.setTransform(co, si, -si, co, body.position.x * d, body.position.y * d);
         g.fillStyle = colour;
         g.fill(shape);
+        if (chips) {
+          g.save();
+          g.clip(shape);
+          g.fillStyle = CHOC[0];
+          g.fill(chips);
+          g.restore();
+        }
       }
     };
 
@@ -264,8 +472,13 @@ export function Crumbs() {
     const tap = (e: MouseEvent) => {
       if (!w.M || !w.falling || (e.target as HTMLElement).closest('a,button')) return;
       const r = c.getBoundingClientRect(),
-        x = e.clientX - r.left,
-        reach = Math.max(110, w.width * 0.13);
+        x = e.clientX - r.left;
+      if (snap.current({ x, y: e.clientY - r.top })) {
+        navigator.vibrate?.(14);
+        wake();
+        return;
+      }
+      const reach = Math.max(110, w.width * 0.13);
       for (const { body, wait } of w.crumbs) {
         const d = Math.abs(body.position.x - x);
         if (d > reach || wait >= w.steps) continue;
