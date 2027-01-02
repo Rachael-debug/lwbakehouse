@@ -83,6 +83,30 @@
 #foot small {
   font-size: 14px;
 }
+/* only on phones that can feel which way is down */
+#foot .tip {
+  flex: none;
+  margin: 0;
+  color: #ffd95e;
+}
+#foot button.tip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #8f0f17;
+  font:
+    600 14px/1 Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+#foot p.tip {
+  max-width: 7.2em;
+  font:
+    400 19px/1.05 Brush,
+    cursive;
+  text-align: right;
+}
 /* chocolate chips from the bitten house, thickest along the very bottom */
 #chips {
   position: relative;
@@ -147,6 +171,12 @@
     display: block;
     margin-top: 8px;
     font-size: 13px;
+  }
+  /* sits in the empty corner beside the links, so nothing moves when it appears */
+  #foot .tip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
   }
   #chips {
     height: 78px;

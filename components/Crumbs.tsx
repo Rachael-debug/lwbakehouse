@@ -1,11 +1,16 @@
 'use client';
 import type Matter from 'matter-js';
 import { useEffect, useRef } from 'react';
-import { prefersStill, useFrame } from '@/lib/motion';
+import { clamp, prefersStill, useFrame } from '@/lib/motion';
+import { readyTilt, tilt, turnedOver } from '@/lib/tilt';
 
 const STEP = 1000 / 60;
 /** Size of the fingertip that pushes the crumbs about, in pixels. */
 const TIP = 20;
+/** How hard everything is pulled down. */
+const PULL = 1.5;
+/** The yellow scallops over the top of the footer: how wide each one is, and how round. */
+const HEM = { every: 64, r: 33 };
 // chocolate in three shades so a pile reads as separate pieces, and a little cookie
 const CHOC = ['#3a140c', '#4a1c10', '#2b0d07'],
   COOKIE = ['#ffd95e', '#f2bd63'];
@@ -82,6 +87,10 @@ export function Crumbs() {
     last: 0,
     steps: 0,
     since: 0,
+    /** With a tilting phone the footer is a closed tin, and this is its lid. */
+    lid: false,
+    over: false,
+    felt: { x: 0, y: 1 },
   });
 
   /** Lays the table: floor, sides, and the crumbs waiting above it. */
@@ -95,6 +104,10 @@ export function Crumbs() {
       el = band.current!,
       c = canvas.current!,
       foot = el.closest('footer')!;
+
+    // on a tilting phone they have to be able to slide
+    const grip = () =>
+      w.lid ? { friction: 0.28, frictionStatic: 0.4 } : { friction: 0.85, frictionStatic: 1.4 };
 
     /** One piece, from corners given around any point. */
     const make = (
@@ -111,8 +124,7 @@ export function Crumbs() {
           // heavy for their size, rough, and with no bounce in them at all
           density: 0.004,
           restitution: 0,
-          friction: 0.85,
-          frictionStatic: 1.4,
+          ...grip(),
           frictionAir: 0.012,
           slop: 0.04,
           // the biggest pieces are too heavy to brush aside, so a tap never chases them away
@@ -163,7 +175,8 @@ export function Crumbs() {
       c.height = height * d;
       c.style.height = `${height}px`;
       const engine = M.Engine.create({ positionIterations: 8, velocityIterations: 6 });
-      engine.gravity.y = 1.5;
+      engine.gravity.y = PULL;
+      w.lid = false;
       w.engine = engine;
       const wall = { isStatic: true, friction: 1, frictionStatic: 2, restitution: 0 };
       M.Composite.add(engine.world, [
@@ -349,9 +362,57 @@ export function Crumbs() {
       return true;
     };
 
+    /** Closes the top of the footer, following the scallops, once every crumb is inside. */
+    const close = () => {
+      const { M, engine } = w;
+      if (!M || !engine || w.crumbs.some((p) => p.wait >= w.steps || p.body.bounds.min.y < HEM.r))
+        return;
+      const wall = { isStatic: true, friction: 1, frictionStatic: 2, restitution: 0 },
+        half = Math.ceil(w.width / 2 / HEM.every),
+        lid = [M.Bodies.rectangle(w.width / 2, -60, w.width + 600, 120, wall)];
+      for (let i = -half; i <= half; i++)
+        lid.push(M.Bodies.circle(w.width / 2 + i * HEM.every, -1, HEM.r, wall));
+      M.Composite.add(engine.world, lid);
+      w.lid = true;
+      for (const { body } of w.crumbs) Object.assign(body, grip());
+    };
+
+    /** Points the pull the way the phone is held. */
+    const lean = () => {
+      const { x, y } = tilt,
+        pull = w.engine!.gravity;
+      // nobody holds a phone straight, so they only leave the bottom when it is truly turned over
+      if (y < -0.45 && !w.over) {
+        w.over = true;
+        turnedOver();
+      } else if (y > -0.2) w.over = false;
+      const level = Math.sign(x) * Math.max(0, Math.abs(x) - 0.08),
+        gx = clamp(level * 2.4, -1, 1) * PULL,
+        gy = (w.over ? Math.min(y, -0.45) : Math.max(y, 0.45)) * PULL;
+      pull.x += (gx - pull.x) * 0.25;
+      pull.y += (gy - pull.y) * 0.25;
+      if (!tilt.jolt) return;
+      const l = Math.hypot(pull.x, pull.y) || 1;
+      for (const { body } of w.crumbs) {
+        const own = (0.5 + ((body.id * 37) % 60) / 100) * 6 * tilt.jolt;
+        w.M!.Body.setVelocity(body, {
+          x: body.velocity.x - (pull.x / l) * own + (((body.id * 53) % 100) / 100 - 0.5) * 2,
+          y: body.velocity.y - (pull.y / l) * own,
+        });
+      }
+      tilt.jolt = 0;
+    };
+
     step.current = () => {
       const { M, engine } = w;
       if (!M || !engine) return;
+      if (tilt.on) {
+        if (!w.lid) close();
+        if (w.lid) lean();
+      }
+      const pull = engine.gravity,
+        heft = Math.hypot(pull.x, pull.y) || 1,
+        down = { x: pull.x / heft, y: pull.y / heft };
       for (const p of w.crumbs) if (p.wait === w.steps) M.Composite.add(engine.world, p.body);
       w.steps++;
       if (w.target) {
@@ -392,8 +453,11 @@ export function Crumbs() {
           most = 9;
           continue;
         }
-        // nothing that is pushed shoots off upwards
-        if (body.velocity.y < -5.5) M.Body.setVelocity(body, { x: body.velocity.x, y: -5.5 });
+        // nothing that is pushed shoots off upwards, and nothing lands like a hammer
+        const v = body.velocity,
+          along = v.x * down.x + v.y * down.y,
+          off = along < -5.5 ? -5.5 - along : w.lid && along > 13 ? 13 - along : 0;
+        if (off) M.Body.setVelocity(body, { x: v.x + down.x * off, y: v.y + down.y * off });
         most = Math.max(most, body.speed);
         sum += body.speed;
       }
@@ -443,6 +507,7 @@ export function Crumbs() {
       const left = document.documentElement.scrollHeight - innerHeight - scrollY;
       if (left > innerHeight * 3) return;
       w.asked = true;
+      readyTilt();
       import('matter-js').then((m) => {
         w.M = (m.default ?? m) as typeof Matter;
         if (prefersStill()) settle();
@@ -465,7 +530,7 @@ export function Crumbs() {
       const r = c.getBoundingClientRect();
       w.target = { x: e.clientX - r.left, y: e.clientY - r.top };
       // only matters once it is near the pile
-      if (w.target.y > w.height - el.offsetHeight - TIP * 2) wake();
+      if (w.lid || w.target.y > w.height - el.offsetHeight - TIP * 2) wake();
     };
     const away = () => {
       w.target = null;
@@ -492,7 +557,7 @@ export function Crumbs() {
           own = 0.7 + ((body.id * 37) % 60) / 100;
         w.M.Body.setVelocity(body, {
           x: body.velocity.x + (((body.id * 53) % 100) / 100 - 0.5) * 1.4 * f,
-          y: body.velocity.y - 4.4 * f * own,
+          y: body.velocity.y - 4.4 * f * own * (w.over ? -1 : 1),
         });
         w.M.Body.setAngularVelocity(body, (((body.id * 71) % 100) / 100 - 0.5) * 0.16 * f);
       }
@@ -522,6 +587,16 @@ export function Crumbs() {
       if (left > band.current!.offsetHeight * 0.6) return;
       w.falling = w.awake = true;
       w.last = ms;
+    }
+    if (tilt.on) {
+      // off the screen it costs nothing, and a steady hand lets it sleep
+      const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      if (left > w.height) w.awake = false;
+      else if (tilt.jolt || !w.lid || Math.hypot(tilt.x - w.felt.x, tilt.y - w.felt.y) > 0.05) {
+        w.felt = { x: tilt.x, y: tilt.y };
+        w.awake = true;
+        w.quiet = w.since = 0;
+      }
     }
     if (!w.awake) {
       w.last = ms;

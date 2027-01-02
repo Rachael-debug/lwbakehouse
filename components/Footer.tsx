@@ -1,11 +1,13 @@
 'use client';
 import { useOrder } from '@/lib/order';
 import { site, whatsappLink } from '@/lib/site';
+import { askTilt, useTilt } from '@/lib/tilt';
 import { Crumbs } from './Crumbs';
 import { Label } from './Label';
 
 export function Footer() {
-  const { setOpen } = useOrder();
+  const { setOpen } = useOrder(),
+    tilt = useTilt();
   return (
     <footer id="foot">
       <div className="main">
@@ -44,6 +46,16 @@ export function Footer() {
           <a href="#questions">Questions</a>
         </nav>
         {!site.confirmed && <small>Sample menu, prices and order times.</small>}
+        {tilt === 'ask' && (
+          <button className="tip" onClick={askTilt}>
+            Tilt to play
+          </button>
+        )}
+        {tilt === 'on' && (
+          <p className="tip" aria-hidden="true">
+            Turn your phone upside down
+          </p>
+        )}
       </div>
       <Crumbs />
     </footer>
